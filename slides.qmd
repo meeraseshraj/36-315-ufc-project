@@ -147,36 +147,60 @@ on_paper <- theme(
 \stat{118}{variables per fight}\hfill
 \stat{4}{questions, one each}
 
-\vspace{2.5mm}
-
-\textcolor{muted}{\footnotesize Each row records how long the fight lasted and how it ended, who won, both fighters' age, reach and career record, and the pre-fight betting odds.}
-
-\vspace{1mm}
+\vspace{1.5mm}
 
 \textcolor{hairline}{\rule{\textwidth}{0.4pt}}
 
-\vspace{-3mm}
+\vspace{1.5mm}
+
+::: {.columns}
+::: {.column width="47%"}
+
+\textcolor{muted}{\footnotesize\textbf{THE COLUMNS WE USE}}
+
+\vspace{1.5mm}
+
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\texttt{weight\_class}       & division, 11 of them \\
+\texttt{total\_fight\_time}  & how long it lasted \\
+\texttt{finish}              & KO/TKO, sub, decision \\
+\texttt{date}                & when it happened \\
+\texttt{winner}              & which corner won \\
+\texttt{r\_age / b\_age}     & both fighters' ages \\
+\texttt{r\_odds / b\_odds}   & pre-fight betting odds \\
+\texttt{r\_wins / r\_losses} & record going in \\
+\end{tabular}
+\normalsize
+
+:::
+
+::: {.column width="53%"}
 
 ```{r}
-#| fig-width: 10.6
-#| fig-height: 2.5
+#| fig-width: 5.6
+#| fig-height: 3.25
 #| out-width: "100%"
 ufc |>
   count(weight_class) |>
   ggplot(aes(x = n, y = fct_rev(weight_class), fill = weight_class)) +
-  geom_col(width = 0.72) +
-  geom_text(aes(label = format(n, big.mark = ",")), hjust = -0.25,
-            size = 2.6, colour = "#6B7780") +
+  geom_col(width = 0.74) +
+  geom_text(aes(label = format(n, big.mark = ",")), hjust = -0.2,
+            size = 2.5, colour = "#6B7780") +
   scale_fill_manual(values = pal_div, guide = "none") +
-  scale_x_continuous(expand = expansion(mult = c(0, 0.12))) +
-  labs(x = NULL, y = NULL) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.16))) +
+  labs(x = NULL, y = NULL, subtitle = "Fights per division") +
   theme_315(9) +
   on_paper +
   theme(panel.grid = element_blank(), panel.border = element_blank(),
         axis.text.x = element_blank(), axis.ticks = element_blank(),
-        axis.text.y = element_text(size = 7.4),
-        plot.margin = margin(2, 4, 0, 2))
+        axis.text.y = element_text(size = 7),
+        plot.subtitle = element_text(size = 8, colour = "#6B7780"),
+        plot.margin = margin(0, 2, 0, 0))
 ```
+
+:::
+:::
 
 ## Fight length tracks weight — until it stops at the top
 
@@ -238,6 +262,7 @@ source("graphs/jacob_g1.R")
 g1_slide <- g1 + labs(title = NULL, caption = NULL)
 g1_slide$layers[[2]]$aes_params$size <- 3.5   # percentage labels inside tiles
 g1_slide$layers[[3]]$aes_params$size <- 3.3   # division names above columns
+g1_slide$layers[[4]]$aes_params$size <- 3.2   # the callout under the bottom panel
 g1_slide + on_paper +
   theme(plot.subtitle = element_text(size = 12.5),
         strip.text    = element_text(size = 13),

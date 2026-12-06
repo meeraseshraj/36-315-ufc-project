@@ -52,6 +52,15 @@ tiles <- finish_data |>
   ungroup() |>
   left_join(widths, by = c("era", "weight_class"))
 
+# The one movement worth naming out loud. Placed in the first panel only, so
+# it reads as a caption on the era axis rather than on any single column.
+# Hung below the bottom panel (clip = "off"), where the x axis would be, so it
+# does not crowd the division labels sitting just above each panel.
+jacob_note <- data.frame(
+  era = "2020-2026", xmid = 0, y = -0.17,
+  label = paste0("Across the three eras heavyweight KO/TKOs fall 63% to 44% while lightweight's rise ",
+                 "25% to 37%: opposite moves that cancel in the overall mix."))
+
 gap <- 0.002
 
 g1 <- ggplot(tiles) +
@@ -63,6 +72,8 @@ g1 <- ggplot(tiles) +
   geom_text(data = filter(widths, xmax - xmin > 0.029),   # skip labels on very thin columns
             aes(x = xmid, y = 1.05, label = short_names[as.character(weight_class)]),
             size = 2.8) +
+  geom_text(data = jacob_note, aes(x = xmid, y = y, label = label),
+            hjust = 0, size = 2.9, fontface = "italic", colour = "grey20") +
   facet_wrap(~ era, ncol = 1) +
   scale_fill_manual(values = c("KO/TKO" = "#C0392B", "Submission" = "#2E86C1", "Decision" = "#7F8C8D")) +
   scale_y_continuous(labels = scales::percent_format(), breaks = seq(0, 1, 0.5)) +
@@ -84,5 +95,6 @@ g1 <- ggplot(tiles) +
     plot.caption = element_text(hjust = 0.5, size = 9, color = "gray35"),
     plot.caption.position = "plot",
     strip.text = element_text(face = "bold", size = 12),
-    panel.grid = element_blank()
+    panel.grid = element_blank(),
+    plot.margin = margin(10, 10, 24, 10)
   )
