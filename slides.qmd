@@ -222,32 +222,6 @@ g1 + labs(title = NULL, caption = NULL) + on_paper
   38% at the final bell — but light heavyweight and heavyweight are
   indistinguishable (KS test p = 0.63), so the ordering saturates at the top. -->
 
-## Youth's edge grows with the age gap — fastest in the lightest divisions
-
-\speaker{Meera Rajendran}{Question 4 — age gap}
-
-```{r}
-#| fig-width: 11.5
-#| fig-height: 5.2
-#| out-width: "100%"
-source("graphs/meera_g1.R")
-g1 + labs(title = NULL) + on_paper
-```
-
-<!-- MEERA'S ONE MINUTE:
-  Aesthetics: x = age gap between the two fighters, binned in years; y = share
-  of those fights won by the younger fighter; colour = weight band (orange
-  lighter, green middle, blue heavier) with black for all divisions combined;
-  line thickness marks that black all-divisions line as the summary; the two
-  text callouts mark the level-off and the 10+ year result.
-  Takeaway: the younger fighter goes from 52% at a 1-2 year gap to 71% at 10+,
-  but the climb is division-dependent - each extra year of gap is worth 1.12x
-  the odds in the lightest divisions versus 1.03x in the middle band, and that
-  interaction is significant (LRT p = 0.003).
-  If asked "so is it the gap or just being old?": the heat map in the report
-  suggests the older fighter's age, but freeing both ages fits no better than
-  the gap alone (p = 0.16), so this data cannot separate them. -->
-
 ## Where a fight happens predicts how it ends; when it happens does not
 
 \speaker{Jacob Quan}{Question 2 — finish mix}
@@ -309,6 +283,32 @@ g1 + labs(title = NULL, caption = NULL) + on_paper
   about three points of zero, and adding experience to the price explains
   nothing (LRT p = 0.71). The wild points at the edges are 29- and 30-fight
   bins - that is why the points are sized. -->
+
+## Youth's edge grows with the age gap — fastest in the lightest divisions
+
+\speaker{Meera Rajendran}{Question 4 — age gap}
+
+```{r}
+#| fig-width: 11.5
+#| fig-height: 5.2
+#| out-width: "100%"
+source("graphs/meera_g1.R")
+g1 + labs(title = NULL) + on_paper
+```
+
+<!-- MEERA'S ONE MINUTE:
+  Aesthetics: x = age gap between the two fighters, binned in years; y = share
+  of those fights won by the younger fighter; colour = weight band (orange
+  lighter, green middle, blue heavier) with black for all divisions combined;
+  line thickness marks that black all-divisions line as the summary; the two
+  text callouts mark the level-off and the 10+ year result.
+  Takeaway: the younger fighter goes from 52% at a 1-2 year gap to 71% at 10+,
+  but the climb is division-dependent - each extra year of gap is worth 1.12x
+  the odds in the lightest divisions versus 1.03x in the middle band, and that
+  interaction is significant (LRT p = 0.003).
+  If asked "so is it the gap or just being old?": the heat map in the report
+  suggests the older fighter's age, but freeing both ages fits no better than
+  the gap alone (p = 0.16), so this data cannot separate them. -->
 
 ## What the four questions have in common
 
