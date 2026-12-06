@@ -262,17 +262,19 @@
       <p class="q" style="margin-top:10px"><strong>Read before the meeting:</strong> three figures were nudged to match the data exactly — decisions are 48–50% per era (not 49–50%), the women's KO/TKO line ends in the low-to-mid teens (not mid-teens), and "most finish-heavy" became "most knockout-heavy" because middleweight edges heavyweight on total finishes in 2020–2026. Everything else checked out to the decimal. Future-work items for your question were drafted for you — please read them.</p>
     </div>
 
-    <div class="person todo">
-      <div class="hd"><h3>Harrison</h3><span class="pill p-wait">Outstanding</span></div>
+    <div class="person done">
+      <div class="hd"><h3>Harrison</h3><span class="pill p-ok">Complete</span></div>
       <p class="q">How does the predictive accuracy of betting odds vary with fighter experience and matchup competitiveness?</p>
       <ul class="check">
-        <li>Phrase the question so it motivates <em>why</em> this matters</li>
-        <li>Graph 1 — a Weeks 1–7 technique</li>
-        <li>Graph 2 — a Weeks 8–14 technique</li>
-        <li>Motivation sentence + interpretation for each graph</li>
-        <li>Your row in the sample-scope table</li>
-        <li>One slide, titled with your finding</li>
+        <li class="is-done">Research question stated</li>
+        <li class="is-done">Graph 1 — calibration scatter by experience gap (Weeks 1–7, Lab 6)</li>
+        <li class="is-done">Graph 2 — centered 3-year moving average by experience level (Weeks 8–14, Lab 10)</li>
+        <li class="is-done">Both interpretations written</li>
+        <li class="is-done">Row in the sample-scope table</li>
+        <li class="is-done">Presentation slide</li>
+        <li class="is-done">One-sample calibration tests + LRT added to the stats section</li>
       </ul>
+      <p class="q" style="margin-top:10px"><strong>Read before the meeting:</strong> you sent code only, so the research question, motivation, both interpretations, the sample-scope row and the slide title were drafted for you from what your code actually produces — please read them and correct anything you would have said differently. Two changes to the graphs themselves: <code>harrison_g2.R</code> now sources <code>harrison_g1.R</code> if <code>harrison_data</code> is missing, and <code>harrison_g1.R</code> gained a text callout in each panel, because "text or annotation on the graph" is one of the five all-or-nothing presentation checks and your graph had none.</p>
     </div>
 
     <div class="person done">
@@ -297,7 +299,8 @@
   <h2>The uniqueness matrix — fill this in before anyone builds</h2>
   <p class="lede">Half your individual presentation grade is five all-or-nothing checks, and two of them are relative to your teammates. You cannot verify them alone, so settle this at a meeting.</p>
   <p class="lede"><strong>The deck was restyled on 6 Dec.</strong> It now uses the moloch Beamer theme with a custom ink-on-paper palette, so the only colour on a slide comes from your graph. Two things to do in your own slide: add <code>+ on_paper</code> to your plot so it sits on the deck background instead of a white box, and put <code>\speaker{Your Name}{Question N}</code> on the first line under your slide title — that prints your name in the footer. If LaTeX complains it cannot find the theme, run <code>tlmgr install moloch fira</code> once.</p>
-  <p class="lede"><strong>Three types are now taken: Sam's step/ECDF survival curve, Meera's multi-line conditional-proportion plot, and Jacob's mosaic.</strong> Harrison is the only one still open, and he must avoid all three — plus heat maps, which already appear twice in the report. A calibration scatter, a hexbin, a contour plot, or side-by-side boxplots all stay clear. His unique variable (<code>r_odds</code> / <code>b_odds</code>) is already safe.</p>
+  <p class="lede"><strong>All four are now locked and no two collide.</strong> Sam presents a step/ECDF survival curve, Jacob a mosaic, Meera a multi-line conditional-proportion plot, Harrison a sized scatter. Unique variables: <code>total_fight_time_secs</code>, <code>finish</code>, <code>r_age</code>/<code>b_age</code>, <code>r_odds</code>/<code>b_odds</code>. Both relative checks pass.</p>
+  <p class="lede" style="display:none"><strong>Three types are now taken: Sam's step/ECDF survival curve, Meera's multi-line conditional-proportion plot, and Jacob's mosaic.</strong> Harrison is the only one still open, and he must avoid all three — plus heat maps, which already appear twice in the report. A calibration scatter, a hexbin, a contour plot, or side-by-side boxplots all stay clear. His unique variable (<code>r_odds</code> / <code>b_odds</code>) is already safe.</p>
 
   <div class="tbl-wrap">
     <table>
@@ -319,9 +322,9 @@
         </tr>
         <tr>
           <td><strong>Harrison</strong></td>
-          <td>— not yet chosen —</td>
+          <td>Scatter with a size aesthetic</td>
           <td><code>r_odds</code> / <code>b_odds</code></td>
-          <td><span class="pill p-wait">Open</span></td>
+          <td><span class="pill p-ok">Locked</span></td>
         </tr>
         <tr>
           <td><strong>Meera</strong></td>

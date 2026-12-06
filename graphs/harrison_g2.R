@@ -1,5 +1,6 @@
 # Harrison | Weeks 8-14: centered moving average of calibration error
-# Source harrison_g1.R first to build the fight-level calibration data.
+# `harrison_data` is built in harrison_g1.R; source it if run on its own.
+if (!exists("harrison_data")) source("graphs/harrison_g1.R")
 harrison_full_years <- harrison_data |>
   filter(between(year, 2011, 2025))
 harrison_median <- median(harrison_full_years$total_experience)

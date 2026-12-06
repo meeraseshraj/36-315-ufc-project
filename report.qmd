@@ -81,16 +81,19 @@ old, rather than the gap itself — does not survive a test. Once both fighters'
 ages are allowed to act separately, they contribute in equal and opposite
 amounts, which is simply the age gap again.
 
-<!-- TODO (whole team, once Question 3 exists): add 2 sentences here on what
-     Harrison's question found, then one sentence on what all four answers say
-     together. Write for a CMU undergraduate who has NOT taken this course —
-     this report is made public to the Statistics & Data Science department
-     around Dec 11. -->
+The betting market is the sharpest of the four factors and fails in the most
+specific way. Read as a probability, its prices are essentially perfect on close
+fights — favorites priced at 58% win 57% of the time — but on lopsided fights it
+is off by a consistent 2.1 points in the same direction, with heavy favorites
+winning more often than the price implies. Fighter experience, the obvious
+candidate for explaining when the market goes wrong, explains none of it.
 
-::: {.callout-note}
-## To add
-A short summary of the findings from Question 3.
-:::
+Put the four answers together and the pattern is the same each time. A pre-fight
+factor predicts the fight well across most of its range, and then the
+explanation for *why* it predicts runs out — at the top of the weight ladder,
+in the aggregate across eras, past the age gap itself, and at the edge of the
+betting market's accuracy. Knowing that boundary is more useful than knowing
+the correlation.
 
 # The data
 
@@ -128,13 +131,11 @@ Each question uses a slightly different subset of the fights, for reasons
 specific to that question. We state them together here so that percentages
 quoted in different sections can be compared correctly.
 
-<!-- TODO (team decision - DO NOT SKIP). Sam's row is filled in as the example. -->
-
 | Question | Sample used | Why |
 |---|---|---|
 | Fight length (Sam) | Standard three-round bouts with a decided winner, **n = `r format(nrow(bouts3), big.mark = ",")`** | Every fight must have the same 15 minutes available, or durations are not comparable |
 | Finish mix (Jacob) | Fights ending in a KO/TKO, a submission or a judges' decision, **n = 6,819** | Disqualifications, no contests and overturned results are not a way of *finishing* a fight, so they would distort the three-way mix |
-| Betting accuracy (Harrison) | *TODO* | *TODO* |
+| Betting accuracy (Harrison) | Fights with usable odds for both corners and a complete prior record for both fighters, **n = 6,700** | A fight with no quoted price cannot be scored for accuracy, and the odds have to be de-vigged before they can be read as probabilities |
 | Age gap (Meera) | Men's bouts with a decided winner where the two fighters are different ages, **n = 5,753** | Same-age fights have no younger fighter, and women's bouts (about 900) are too few to split across five age-gap bins |
 
 # Research questions
@@ -144,7 +145,9 @@ quoted in different sections can be compared correctly.
    all the way up?
 2. **Finish mix (Jacob).** How has the mix of fight finishes — KO/TKO,
    submission, decision — changed across eras, and does it differ by division?
-3. **Betting accuracy (Harrison).** *TODO — state as one clear question.*
+3. **Betting accuracy (Harrison).** Where is the betting market's implied
+   probability wrong, and does its accuracy depend on how lopsided the matchup
+   is or on how experienced the two fighters are?
 4. **Age gap (Meera).** Does the younger fighter win more often as the age gap between the two fighters gets bigger, and does that depend on the weight division?
 
 <!-- Each question is worth 2.25 points for being CLEARLY STATED, plus a shared
@@ -285,27 +288,82 @@ stable across eras.
 
 ---
 
-# Question 3 — <!-- TODO: Harrison, a title that states the finding -->
+# Question 3 — The market is accurate on close fights and underprices clear favorites
 
-<!-- TODO (Harrison): motivation. -->
+The betting market is the one pre-fight factor that already *is* a prediction.
+Bookmakers set a price on every bout, and that price can be read directly as a
+probability, so unlike weight or age it can be scored: we can ask not just
+whether it correlates with the winner but whether it is **calibrated** — whether
+fights priced at 70% are won 70% of the time.
+
+Two cleaning steps make that possible. American odds (`r_odds`, `b_odds`) are
+converted to implied probabilities, and because a bookmaker's two prices
+deliberately sum to more than 100%, both are rescaled to remove that margin.
+Every fight is then re-framed from the favorite's point of view: the favorite's
+de-vigged probability, whether the favorite actually won, and the difference
+between the two in percentage points. A positive difference means favorites won
+*more* often than the price implied.
+
+The question is where that difference is non-zero. We split it two ways:
+by how lopsided the matchup is (priced under 65% versus 65% or more), and by
+experience, measured from each fighter's prior UFC record.
 
 ```{r}
 #| label: fig-harrison-1
-#| eval: false
+#| fig-width: 11
+#| fig-height: 5.2
 source("graphs/harrison_g1.R")
 g1
 ```
 
-<!-- TODO (Harrison): interpretation. -->
+Each point is a five-fight band of experience gap, sized by how many bouts it
+contains, and its height is how far the market missed. The dashed line at zero
+is a perfectly calibrated market.
+
+The answer splits cleanly by matchup type, and not at all by experience. In
+competitive bouts the market is essentially perfect: across all 3,335 of them
+the favorite won 57.2% against a 58.0% price, a 0.9-point gap that a
+one-sample test cannot distinguish from zero (p = 0.31). In clear-favorite
+bouts it is consistently off in one direction: the favorite won 75.9% against a
+73.7% price, **beating the price by 2.1 points** (95% CI 0.7 to 3.5,
+p = 0.004). Bettors systematically overvalue underdogs when the matchup is
+lopsided.
+
+Experience does nothing. Within the bins holding 92% of the fights — gaps
+within ten bouts either way — every point sits between −3.4 and +2.9 points,
+with no slope in either panel. The dramatic swings are all at the edges: the
+−21-point band holds 29 fights and the −13-point band holds 30, which at that
+sample size is noise rather than signal. A formal test agrees, and is reported
+in the statistical analysis section below.
 
 ```{r}
 #| label: fig-harrison-2
-#| eval: false
+#| fig-width: 11
+#| fig-height: 5
 source("graphs/harrison_g2.R")
 g2
 ```
 
-<!-- TODO (Harrison): interpretation. -->
+If experience does not matter as a *gap* between two fighters, it might still
+matter as a *level*: a card full of veterans may be easier to price than one
+full of newcomers. The second graph splits the fights at the median combined
+record — ten prior UFC bouts between the two fighters — and tracks the same
+calibration error year by year with a centered three-year average, so that a
+single noisy year cannot carry the story.
+
+The two panels look much the same, which is the point. The clear-favorite line
+sits above zero in most years on both sides of the median, averaging +2.1
+points among the less experienced and +1.8 among the more experienced; the
+competitive line hovers near zero in both, averaging −0.5 and −0.6. Whatever
+the market is getting wrong about heavy favorites, it gets wrong whether it is
+pricing debutants or veterans.
+
+The one thing that does move is time rather than experience. The competitive
+line drifts from roughly −5 points in the mid-2010s to +6 by 2023 among the
+more experienced fighters, which would be worth following if it holds — but
+each three-year window rests on a few hundred bouts, and the swing is the same
+size as the year-to-year wobble elsewhere in the panel, so we do not read it as
+a trend.
 
 ---
 
@@ -448,11 +506,53 @@ scale. The heat map's left-to-right pattern is real, but it is what a pure gap
 effect looks like once both ages are allowed to vary, so the thinner cells that
 seemed to point past the gap cannot carry that conclusion.
 
-Read together with Question 1, the two sections make the same methodological
-point from opposite directions: a formal test can confirm a gradient the eye
+## Question 3: is the market miscalibrated, and does experience explain it?
+
+Question 3's claims are about a **difference from a known benchmark** rather
+than between two groups: the market states a probability in advance, so the
+quantity of interest is the gap between what it predicted and what happened.
+That makes a one-sample test the right tool for the first claim, and a
+likelihood-ratio test for the second.
+
+```{r}
+#| label: odds-tests
+#| echo: true
+calib <- function(level) {
+  d <- harrison_data$error_pp[harrison_data$matchup == level]
+  t  <- t.test(d)
+  c(n = length(d), `mean error (pp)` = unname(t$estimate),
+    `CI low` = t$conf.int[1], `CI high` = t$conf.int[2], p = t$p.value)
+}
+rbind(`Competitive (<65%)`    = calib("Competitive (<65%)"),
+      `Clear favorite (65%+)` = calib("Clear favorite (65%+)")) |>
+  round(3) |> knitr::kable()
+
+# Does either form of experience add anything to what the price already says?
+m_price <- glm(favorite_won ~ favorite_prob, data = harrison_data,
+               family = binomial)
+m_exp   <- glm(favorite_won ~ favorite_prob + experience_gap + total_experience,
+               data = harrison_data, family = binomial)
+anova(m_price, m_exp, test = "LRT")[2, c("Deviance", "Df", "Pr(>Chi)")] |>
+  round(4) |>
+  knitr::kable(col.names = c("LR statistic", "df", "p-value"), row.names = FALSE)
+```
+
+Competitive bouts come back calibrated: a mean error of −0.86 points with a
+confidence interval straddling zero, $p = 0.31$. Clear-favorite bouts do not:
+favorites beat their price by 2.12 points, interval 0.70 to 3.54,
+$p = 0.004$. That is the classic longshot bias, and the test puts a size on it.
+
+The second test asks whether experience — either the gap between the two
+fighters or their combined total — tells us anything the price has not already
+absorbed. It does not: $\chi^2 = 0.69$ on 2 df, $p = 0.71$. The market has
+already priced experience in, which is why both graphs in Question 3 are flat
+in it.
+
+Read together, the three sections make the same methodological point from
+several directions: a formal test can confirm a gradient the eye
 already sees (the interaction here, the extremes in Question 1) and just as
 easily refuse one it thought it saw (the plateau in Question 1, the
-age-versus-gap story here).
+age-versus-gap story in Question 4, the experience effect in Question 3).
 
 ---
 
@@ -500,15 +600,22 @@ can support, and in both cases a formal test was needed to find that boundary:
 the eye read a reversal into the heaviest divisions and an age effect into the
 heat map, and neither one held.
 
-<!-- TODO (whole team, once Question 3 exists): extend this paragraph to the
-     betting-market finding. Worth 10 basic + 5 detailed points, graded on
-     whether the claims are actually supported by the graphs. Do not overclaim —
-     the detailed rating is explicitly about the ACCURACY of the claims. -->
+The betting market closes the argument because it is the only factor that
+states its own prediction in advance and can therefore be marked. It is
+accurate where accuracy is hardest — close fights, where it is calibrated to
+within a point — and biased where it should be easiest, giving up 2.1 points on
+lopsided matchups it has had every opportunity to price correctly. And the
+natural explanation for that bias, that some fights are harder to price than
+others because the fighters are unproven, is not supported: experience adds
+nothing to the price, in either direction, at any point in the sixteen years.
 
-::: {.callout-note}
-## To add
-A closing sentence connecting the betting-market finding to the pattern above.
-:::
+So all four factors behave the same way. Weight stops explaining fight length
+at light heavyweight; era never explained the finish mix in aggregate at all;
+age explains the winner only through the gap and not through the ages
+themselves; and the market's errors are confined to one kind of matchup and
+cannot be traced to experience. In each case the interesting result is not the
+correlation but the point where it runs out — and in each case it took a formal
+test, not a graph, to locate that point.
 
 # Future work
 
@@ -576,13 +683,20 @@ fighters are now competing", because the dataset identifies fights rather than
 following careers. Tracking individual fighters across eras would separate the
 two, and is the natural next step.
 
-<!-- TODO (whole team, once Question 3 exists): add one future-work item for
-     Harrison's question — e.g. what the odds analysis could not settle. -->
+**We cannot tell whether the favorite bias is exploitable.** The 2.1-point gap
+on clear favorites is a real miscalibration, but turning it into a claim about
+betting would need the bookmaker's margin put back in, the price actually
+available at bet time rather than the archived closing line, and an account of
+how much money could move at that price before it shifts. Our dataset has one
+closing price per fight and no stake information, so the honest statement is
+that the market is biased, not that the bias is profitable.
 
-::: {.callout-note}
-## To add
-One future-work item from Question 3.
-:::
+**Opening prices would separate the market's error from the public's.** A
+closing line is the end state of a market that has already absorbed public
+betting, so a gap between price and outcome could be a bookmaker's
+mispricing or the weight of money pushing a line away from its fair value.
+Comparing opening and closing odds on the same fight would distinguish the two,
+and that is the single most useful column this dataset does not have.
 
 # References
 

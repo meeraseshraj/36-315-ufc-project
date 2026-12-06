@@ -258,26 +258,32 @@ g1_slide + on_paper +
   If asked why the women's columns in 2010-2014 have no labels: they are 10 and
   32 fights, too thin to print on. -->
 
-## Harrison — one sentence stating your finding goes here
+## The market is accurate on close fights and underprices clear favorites
 
 \speaker{Harrison Quach}{Question 3 — betting odds}
 
-\vfill
-\begin{center}
-{\color{muted}\large Graph pending.}\\[2mm]
-{\color{muted}\footnotesize Avoid an ECDF, a line chart, a mosaic and a heat map —\\
-those four types are already taken by the rest of the group.}
-\end{center}
-\vfill
-
 ```{r}
-#| eval: false
+#| fig-width: 11.2
+#| fig-height: 5.0
 #| out-width: "100%"
 source("graphs/harrison_g1.R")
-g1 + labs(title = NULL) + on_paper
+g1 + labs(title = NULL, caption = NULL) + on_paper
 ```
 
-<!-- HARRISON: note your aesthetics and your one-sentence takeaway here. -->
+<!-- HARRISON'S ONE MINUTE:
+  Aesthetics: x = the favorite's prior UFC fights minus the underdog's, binned
+  in fives; y = actual minus predicted win rate in percentage points, so the
+  dashed line at zero is a perfectly calibrated market; point SIZE = how many
+  bouts are in that bin; colour and panel = matchup type (blue competitive,
+  priced under 65%; orange clear favorite, 65% or more).
+  Takeaway: competitive fights are priced almost perfectly - favorites won
+  57.2% against a 58.0% price, p = 0.31. Lopsided fights are not: favorites
+  won 75.9% against a 73.7% price, beating it by 2.1 points, p = 0.004. That
+  is the longshot bias - bettors overvalue underdogs.
+  Experience does nothing. The bins holding 92% of the fights all sit within
+  about three points of zero, and adding experience to the price explains
+  nothing (LRT p = 0.71). The wild points at the edges are 29- and 30-fight
+  bins - that is why the points are sized. -->
 
 ## What the four questions have in common
 
@@ -290,19 +296,25 @@ Every factor we looked at predicts something — and then stops.
 \vspace{4mm}
 
 \begin{columns}[T]
-\begin{column}{0.31\textwidth}
+\begin{column}{0.225\textwidth}
 {\color{accent}\textbf{Weight}} \\[2mm]
 {\footnotesize Orders fight length across nine divisions, then the top two
 become indistinguishable.}
 \end{column}
-\begin{column}{0.31\textwidth}
+\begin{column}{0.225\textwidth}
 {\color{accent}\textbf{Era}} \\[2mm]
 {\footnotesize Moves the finish mix inside divisions, but the moves run
-opposite ways and cancel overall.}
+opposite ways and cancel.}
 \end{column}
-\begin{column}{0.31\textwidth}
+\begin{column}{0.225\textwidth}
 {\color{accent}\textbf{Age}} \\[2mm]
-{\footnotesize Predicts the winner through the gap — and only through the gap.}
+{\footnotesize Predicts the winner through the gap — and only through the
+gap.}
+\end{column}
+\begin{column}{0.225\textwidth}
+{\color{accent}\textbf{The market}} \\[2mm]
+{\footnotesize Calibrated on close fights, off by 2.1 points on lopsided
+ones, and experience explains none of it.}
 \end{column}
 \end{columns}
 

@@ -52,6 +52,8 @@ graphs/
   jacob_g2.R         yearly series, 3-year moving avg   (Weeks 8-14)
   meera_g1.R         win rate by age-gap bin            (Weeks 1-7)
   meera_g2.R         heat map over both fighters' ages  (Weeks 8-14)
+  harrison_g1.R      odds calibration by experience gap (Weeks 1-7)
+  harrison_g2.R      calibration over time, 3-year avg  (Weeks 8-14)
 docs/                the published GitHub Pages site
 ```
 

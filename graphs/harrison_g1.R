@@ -37,9 +37,30 @@ harrison_summary <- harrison_data |>
   summarize(error_pp = mean(error_pp), fights = n(), .groups = "drop") |>
   filter(fights >= 25)
 
+# One callout per panel: the overall result the scatter is evidence for, so the
+# eye is not left to average the extreme low-n bins by hand.
+harrison_notes <- tibble::tibble(
+  matchup  = factor(harrison_matchup_levels, levels = harrison_matchup_levels),
+  gap_bin  = c(-25, -25),
+  error_pp = c(13.5, 13.5),
+  label = c(
+    paste0("The market gets these right.\n",
+           "Over all 3,335 competitive bouts the\n",
+           "favorite won 57.2% against a 58.0%\n",
+           "price - a 0.9 point gap (p = 0.31)."),
+    paste0("The market underprices these.\n",
+           "Over all 3,365 bouts the favorite won\n",
+           "75.9% against a 73.7% price - beating\n",
+           "it by 2.1 points (p = 0.004)."))
+)
+
 g1 <- ggplot(harrison_summary, aes(x = gap_bin, y = error_pp, color = matchup)) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "grey45") +
   geom_point(aes(size = fights), alpha = 0.9) +
+  geom_text(data = harrison_notes, aes(label = label), hjust = 0, vjust = 1,
+            size = 3.1, lineheight = 1.05, colour = "grey15",
+            show.legend = FALSE, inherit.aes = TRUE) +
+  coord_cartesian(ylim = c(-22, 14)) +
   facet_wrap(~ matchup, nrow = 1) +
   scale_color_manual(values = harrison_colors, guide = "none") +
   scale_size_continuous(name = "Fights per point", range = c(2.3, 7)) +
