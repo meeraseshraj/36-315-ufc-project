@@ -43,7 +43,7 @@ harrison_notes <- tibble::tibble(
   matchup  = factor(harrison_matchup_levels, levels = harrison_matchup_levels),
   gap_bin  = c(-26, 21),      # the free corner differs between panels
   hj       = c(0, 1),
-  error_pp = c(7.4, 7.4),
+  error_pp = c(-7.45, -7.45),
   label = c(
     paste0("CALIBRATED. Over all 3,335 bouts,
 ",
@@ -70,7 +70,7 @@ g1 <- ggplot(harrison_summary, aes(x = gap_bin, y = error_pp, color = matchup)) 
   geom_hline(data = harrison_means, aes(yintercept = mean_error, colour = matchup),
              linewidth = 0.8, alpha = 0.55) +
   geom_point(aes(size = fights), alpha = 0.9) +
-  geom_text(data = harrison_notes, aes(label = label, hjust = hj), vjust = 1,
+  geom_text(data = harrison_notes, aes(label = label, hjust = hj), vjust = 0,
             size = 3.1, lineheight = 1.05, colour = "grey15",
             show.legend = FALSE, inherit.aes = TRUE) +
   # Clamp to where the data actually are. The two bins outside this range

@@ -112,21 +112,15 @@ on_paper <- theme(
   strip.background  = element_rect(fill = "#ECE8E2", colour = NA)
 )
 
-# Figures are downscaled to the 5.7in text block, which shrinks every glyph
-# inside them. `bump()` scales in-plot text back up so a point is a point.
-bump <- function(p, k = 1.35) {
-  for (i in seq_along(p$layers)) {
-    ap <- p$layers[[i]]$aes_params
-    if (!is.null(ap$size) && inherits(p$layers[[i]]$geom, "GeomText"))
-      p$layers[[i]]$aes_params$size <- ap$size * k
-  }
-  p
-}
-slide_type <- theme(axis.text  = element_text(size = 11),
-                    axis.title = element_text(size = 12),
-                    legend.text = element_text(size = 11),
-                    strip.text  = element_text(size = 12),
-                    plot.subtitle = element_text(size = 10.5))
+# The figure clip box on this deck is 5.51in. Anything authored wider is
+# downscaled and every glyph inside it shrinks by the same factor. So figures
+# are authored AT 5.5in and sizes below are real points on the projected slide.
+SLIDE_W <- 5.5
+slide_type <- theme(axis.text     = element_text(size = 9),
+                    axis.title    = element_text(size = 9.5),
+                    legend.text   = element_text(size = 9),
+                    strip.text    = element_text(size = 10),
+                    plot.subtitle = element_text(size = 8.5))
 
 # =====================================================================
 # TEAM: SLIDE RULES — read before you build your slide.
@@ -194,24 +188,33 @@ slide_type <- theme(axis.text  = element_text(size = 11),
 ::: {.column width="53%"}
 
 ```{r}
-#| fig-width: 5.6
-#| fig-height: 3.25
+#| fig-width: 2.9
+#| fig-height: 1.95
 #| out-width: "100%"
+# Eleven bars cannot carry legible labels in this column, and the point is the
+# shape of the roster, not each division. Collapsed into five weight bands.
 ufc |>
-  count(weight_class) |>
-  ggplot(aes(x = n, y = fct_rev(weight_class), fill = weight_class)) +
-  geom_col(width = 0.74) +
-  geom_text(aes(label = format(n, big.mark = ",")), hjust = -0.2,
-            size = 2.5, colour = "#6B7780") +
-  scale_fill_manual(values = pal_div, guide = "none") +
-  scale_x_continuous(expand = expansion(mult = c(0, 0.16))) +
-  labs(x = NULL, y = NULL, subtitle = "Fights per division") +
+  mutate(band = case_when(
+    grepl("Women", weight_class)                               ~ "Women's (3)",
+    weight_class %in% c("Flyweight", "Bantamweight")           ~ "Fly + Bantam",
+    weight_class %in% c("Featherweight", "Lightweight")        ~ "Feather + Light",
+    weight_class %in% c("Welterweight", "Middleweight")        ~ "Welter + Middle",
+    TRUE                                                       ~ "L.Heavy + Heavy"),
+    band = factor(band, levels = rev(c("Women's (3)", "Fly + Bantam",
+      "Feather + Light", "Welter + Middle", "L.Heavy + Heavy")))) |>
+  count(band) |>
+  ggplot(aes(x = n, y = band)) +
+  geom_col(width = 0.7, fill = "#5B7A86") +
+  geom_text(aes(label = format(n, big.mark = ",")), hjust = -0.18,
+            size = 3.1, colour = "#6B7780") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.25))) +
+  labs(x = NULL, y = NULL, subtitle = "Fights per weight band") +
   theme_315(9) +
   on_paper +
   theme(panel.grid = element_blank(), panel.border = element_blank(),
         axis.text.x = element_blank(), axis.ticks = element_blank(),
-        axis.text.y = element_text(size = 7),
-        plot.subtitle = element_text(size = 8, colour = "#6B7780"),
+        axis.text.y = element_text(size = 9),
+        plot.subtitle = element_text(size = 9, colour = "#6B7780"),
         plot.margin = margin(0, 2, 0, 0))
 ```
 
@@ -223,11 +226,46 @@ ufc |>
 \speaker{Sam Ethan Mathew}{Question 1 — fight length}
 
 ```{r}
-#| fig-width: 10.6
-#| fig-height: 4.6
+#| fig-width: 5.5
+#| fig-height: 2.95
 #| out-width: "100%"
-source("graphs/sam_g1.R")
-bump(g1, 1.15) + labs(title = NULL, caption = NULL) + on_paper + slide_type
+# Slide build. The report figure carries an 11-row key and a six-line callout;
+# neither fits at legible type on a 5.5in canvas, so the slide labels only the
+# four curves the speaker names and states the finding in two lines.
+hi <- c("Women's Strawweight", "Lightweight", "Light Heavyweight", "Heavyweight")
+# The top two land on the same value - that IS the pooled finding - so they
+# get one label rather than two overlapping ones.
+pd <- setNames(profile$pct_dist, as.character(profile$weight_class))
+ends <- data.frame(
+  y   = c(pd["Women's Strawweight"], pd["Lightweight"],
+          mean(pd[c("Light Heavyweight", "Heavyweight")])),
+  lab = c("W-Straw 67%", "Light 50%", "L.Heavy + Heavy  39%"))
+
+ggplot(bouts3, aes(x = minutes, colour = weight_class)) +
+  stat_ecdf(aes(y = 100 * (1 - after_stat(y)), group = weight_class),
+            linewidth = 0.45, colour = "#CFCAC2") +
+  stat_ecdf(data = dplyr::filter(bouts3, weight_class %in% hi),
+            aes(y = 100 * (1 - after_stat(y))), linewidth = 1.1) +
+  geom_text(data = ends, aes(x = 15.12, y = y, label = lab),
+            hjust = 0, size = 3.1, fontface = "bold", inherit.aes = FALSE,
+            colour = "#16212B") +
+  annotate("text", x = 0.3, y = 20, hjust = 0, size = 3.1, lineheight = 1.15,
+           colour = "#16212B",
+           label = paste0("Pooled, the top two are indistinguishable.\n",
+                          "But split the window: Heavyweight goes the\n",
+                          "distance 31.5% in 2010-19 and 50.0% since\n",
+                          "2022 (p = 0.027), as its KO rate falls.")) +
+  scale_colour_manual(values = pal_div, guide = "none") +
+  scale_x_continuous(breaks = c(0, 5, 10, 14.98), labels = c("0","5","10","15")) +
+  scale_y_continuous(labels = function(x) paste0(x, "%")) +
+  coord_cartesian(xlim = c(0, 14.98), ylim = c(0, 100), expand = FALSE,
+                  clip = "off") +
+  labs(x = "Minutes elapsed", y = "Share of bouts still going",
+       subtitle = "All eleven divisions; four are highlighted. n = 5,837 bouts.") +
+  theme_315(11) + on_paper + slide_type +
+  theme(legend.position = "none",
+        panel.grid.major.x = element_blank(),
+        plot.margin = margin(4, 84, 4, 4))
 ```
 
 <!-- SAM'S ONE MINUTE:
@@ -243,18 +281,26 @@ bump(g1, 1.15) + labs(title = NULL, caption = NULL) + on_paper + slide_type
 \speaker{Jacob Quan}{Question 2 — finish mix}
 
 ```{r}
-#| fig-width: 7.9
-#| fig-height: 3.75
+#| fig-width: 5.5
+#| fig-height: 3.05
 #| out-width: "100%"
 source("graphs/jacob_g1.R")
 # Slide version: the report's caption and title are redundant here, and the
 # in-tile text needs to be larger once the mosaic is scaled down to one frame.
 g1_slide <- g1 + labs(title = NULL, caption = NULL)
-g1_slide$layers[[2]]$aes_params$size <- 3.0   # percentage labels inside tiles
-g1_slide$layers[[3]]$aes_params$size <- 2.9   # division names above columns
+# At slide height a panel is ~55pt tall, so a label needs a tall tile to live
+# in. Keep the percentages only on the decision band and on wide columns.
+g1_slide$layers[[2]]$data <- dplyr::filter(tiles, xmax - xmin > 0.055,
+                                           share > 0.30)
+g1_slide$layers[[2]]$aes_params$size <- 2.6
+g1_slide$layers[[3]]$aes_params$size <- 2.5
 g1_slide + on_paper + slide_type +
-  theme(plot.subtitle = element_text(size = 9.5, lineheight = 1.2),
-        axis.text     = element_text(size = 9))
+  labs(subtitle = "Column width = division's share of that era's fights; tile height = how its fights ended") +
+  theme(plot.subtitle = element_text(size = 8, lineheight = 1.2),
+        axis.text     = element_text(size = 8),
+        legend.text   = element_text(size = 8.5),
+        strip.text    = element_text(size = 9),
+        plot.margin   = margin(4, 4, 4, 4))
 ```
 
 <!-- JACOB'S ONE MINUTE:
@@ -275,11 +321,15 @@ g1_slide + on_paper + slide_type +
 \speaker{Harrison Quach}{Question 3 — betting odds}
 
 ```{r}
-#| fig-width: 7.8
-#| fig-height: 3.7
+#| fig-width: 5.5
+#| fig-height: 2.95
 #| out-width: "100%"
 source("graphs/harrison_g1.R")
-bump(g1, 1.4) + labs(title = NULL, caption = NULL) + on_paper + slide_type
+g1 + labs(title = NULL, caption = NULL,
+          subtitle = "Zero = a perfectly calibrated market. Point size = bouts in bin.") +
+  scale_size_continuous(range = c(2.3, 7), guide = "none") +
+  on_paper + slide_type +
+  theme(plot.margin = margin(4, 4, 4, 4))
 ```
 
 <!-- HARRISON'S ONE MINUTE:
@@ -302,11 +352,14 @@ bump(g1, 1.4) + labs(title = NULL, caption = NULL) + on_paper + slide_type
 \speaker{Meera Rajendran}{Question 4 — age gap}
 
 ```{r}
-#| fig-width: 7.8
-#| fig-height: 3.7
+#| fig-width: 5.5
+#| fig-height: 2.95
 #| out-width: "100%"
 source("graphs/meera_g1.R")
-bump(g1, 1.4) + labs(title = NULL) + on_paper + slide_type
+g1 + labs(title = NULL, colour = NULL, y = "Younger fighter's win rate") +
+  on_paper + slide_type +
+  theme(plot.margin = margin(4, 4, 4, 4),
+        legend.text = element_text(size = 8))
 ```
 
 <!-- MEERA'S ONE MINUTE:
@@ -323,36 +376,32 @@ bump(g1, 1.4) + labs(title = NULL) + on_paper + slide_type
   suggests the older fighter's age, but freeing both ages fits no better than
   the gap alone (p = 0.16), so this data cannot separate them. -->
 
-## What the four questions have in common
+## Every factor we looked at predicts something — and then stops
 
 \speaker{}{}
 
-\vspace{2mm}
-
-Every factor we looked at predicts something — and then stops.
-
-\vspace{4mm}
+\vspace{5mm}
 
 \begin{columns}[T]
 \begin{column}{0.225\textwidth}
 {\color{accent}\textbf{Weight}} \\[2mm]
-{\footnotesize Orders fight length across nine divisions, then the top two
-become indistinguishable.}
+{\small Orders fight length across the card. At the very top it stops
+ordering and starts moving with the era.}
 \end{column}
 \begin{column}{0.225\textwidth}
 {\color{accent}\textbf{Era}} \\[2mm]
-{\footnotesize Moves the finish mix inside divisions, but the moves run
-opposite ways and cancel.}
+{\small Moves the finish mix inside divisions, but the moves run opposite
+ways and cancel in aggregate.}
 \end{column}
 \begin{column}{0.225\textwidth}
 {\color{accent}\textbf{Age}} \\[2mm]
-{\footnotesize Predicts the winner through the gap — and only through the
-gap.}
+{\small Predicts the winner through the gap. Whether the ages themselves
+matter is beyond what this data can separate.}
 \end{column}
 \begin{column}{0.225\textwidth}
 {\color{accent}\textbf{The market}} \\[2mm]
-{\footnotesize Calibrated on close fights, off by 2.1 points on lopsided
-ones, and experience explains none of it.}
+{\small Calibrated on close fights, off by one to two points on lopsided
+ones, and experience adds nothing we can detect.}
 \end{column}
 \end{columns}
 

@@ -73,9 +73,10 @@ amounts, which is simply the age gap again.
 The betting market is the sharpest of the four factors and fails in the most
 specific way. Read as a probability, its prices are essentially perfect on close
 fights — favorites priced at 58% win 57% of the time — but on lopsided fights it
-is off by a consistent 2.1 points in the same direction, with heavy favorites
+is off by roughly one to two points in the same direction — how much depends on
+how the bookmaker's margin is removed — with heavy favorites
 winning more often than the price implies. Fighter experience, the obvious
-candidate for explaining when the market goes wrong, explains none of it.
+candidate for explaining when the market goes wrong, explains none of it that we can detect.
 
 Put the four answers together and the pattern is the same each time. A pre-fight
 factor predicts the fight well across most of its range, and then the
@@ -202,15 +203,31 @@ to call that a saturation point. **But that equality is an average of two
 opposite regimes.** Split the window and the sign flips: in 2010–2019
 heavyweight went the distance *less* often than light heavyweight (31.5% versus
 39.3%), while in 2022–2026 it did so *more* often, and by a wide margin (50.0%
-versus 35.4%). Question 2 supplies the mechanism — heavyweight KO/TKOs fall from
-63% to 44% across the same window, and fewer knockouts mean longer fights.
+versus 35.4%). Question 2 reports the same window turning over: heavyweight
+KO/TKOs fall from 63% to 44%, and fewer knockouts leave more fights to reach
+the bell. We can describe the two together; we cannot establish from aggregates
+alone that one causes the other.
 
-We are underpowered to call the recent reversal on its own (n = 127 and 124;
-permutation KS $p = 0.068$), so the honest statement is narrower than either
-"the gradient saturates" or "it inverts": **weight orders fight length across
-most of the card, and at the top the ordering is unstable over time rather than
-simply absent.** A single pooled number hides that, which is the methodological
-point of this section.
+```{r}
+#| label: hw-reversal
+#| echo: true
+recent <- bouts3 |>
+  dplyr::filter(lubridate::year(date) >= 2022,
+                weight_class %in% c("Light Heavyweight", "Heavyweight")) |>
+  droplevels()
+tb <- table(recent$weight_class, recent$went_distance)[
+        c("Light Heavyweight", "Heavyweight"), ]
+prop.test(tb[, "TRUE"], rowSums(tb))
+```
+
+On 2022–2026 alone the two divisions **are** distinguishable, and in the
+opposite direction to the pooled result: $\chi^2 = 4.86$, $p = 0.027$, with the
+difference somewhere between 1.7 and 27.5 points. That interval is wide — it
+rests on 127 and 124 bouts, one window, chosen because it is the span with no
+missing durations — so the claim we make is the modest one: **weight orders
+fight length across most of the card, and at the top the ordering moves over
+time rather than being simply absent.** A single pooled number hides that, which
+is the methodological point of this section.
 
 Having established that the distributions differ, we next ask whether the eleven
 divisions collapse into a smaller number of groups.
@@ -223,9 +240,11 @@ source("graphs/sam_g2.R")
 g2
 ```
 
-Clustering the divisions on their timing signature alone produces three groups:
-the heaviest divisions, the lightest women's divisions, and a broad middle. The
-grouping is only partly stable, and we can say exactly how. Re-running the
+Clustering the divisions on their timing signature produces one tight heavy
+pair, `{Light Heavyweight, Heavyweight}`; one eight-division block running from
+women's strawweight all the way to welterweight; and middleweight on its own.
+That is a weaker structure than "three groups" suggests, and it is only partly
+stable — we can say exactly how. Re-running the
 clustering across four feature sets and three linkage methods gives twelve
 specifications; `{Light Heavyweight, Heavyweight}` and
 `{Women's Strawweight, Women's Flyweight}` survive **all twelve**, but
@@ -237,8 +256,7 @@ alongside how much of it is an artifact of the choices behind it.
 The columns also localise the effect. Round-3 finishes are statistically
 indistinguishable across divisions (6.4–8.8%, $\chi^2 = 3.93$ on 10 df,
 $p = 0.95$) and round-2 finishes vary only modestly, though detectably
-(12.3–21.4%, $p = 0.002$). Round-2 and round-3
-finishes (6–9%) are nearly flat across all eleven divisions. Essentially the
+(12.3–21.4%, $p = 0.002$). Essentially the
 entire between-division signal lives in one contrast: **finishing in round one
 versus going the distance.** Weight does not make fights end steadily earlier
 throughout — it makes them more likely to end immediately.
@@ -550,10 +568,11 @@ which features and linkage we pick, while the two anchor pairs never move. Where
 the structure is real it is immovable; where it is an artifact it moves with the
 method.
 
-That second result is the important one. It is what "the ordering saturates"
-means stated as a formal test, and it agrees with the bootstrap confidence
-interval reported above. Weight predicts fight length across most of the range,
-and then stops predicting it at the top.
+That second result is the important one, and it is the reason the section does
+not stop there. Pooled over sixteen years the top two divisions are
+indistinguishable — but as the reversal test above shows, that pooled number is
+an average of two eras that disagree. Weight predicts fight length across most
+of the range; at the top, what it predicts depends on when you look.
 
 ## Question 2: is the finish mix really constant across eras?
 
@@ -596,9 +615,9 @@ the effect size.
 
 That still leaves Jacob's third claim, that era moves things *inside* some
 divisions even though it cancels overall. Testing era separately within each of
-the two busiest men's divisions and the two the graphs single out bears it out,
-and identifies the same two the
-graphs single out: the finish mix shifted significantly in lightweight
+four divisions — the two busiest, lightweight and welterweight, plus the two
+the graphs single out — bears it out: the finish mix shifted significantly in
+lightweight
 ($\chi^2 = 14.98$, $p = 0.005$) and heavyweight ($\chi^2 = 13.69$, $p = 0.008$),
 but not in welterweight ($p = 0.43$) or middleweight ($p = 0.35$). Era is real
 but local, and because the two significant divisions moved in opposite
@@ -670,11 +689,13 @@ t(sapply(methods, function(p) {
 The sign is stable; the significance is not. Proportional de-vigging gives
 +2.12 points ($p = 0.004$), additive +1.46 ($p = 0.04$), and a power de-vig
 +1.05 with an interval spanning zero ($p = 0.14$). We therefore cannot claim a
-favorite–longshot bias of a specific size. What does survive every method is the
-*gradient*: holding the de-vig fixed and sliding the cutoff, the miss grows
-monotonically — +1.0 points at 55%, +2.1 at 65%, +3.4 at 70%, +4.8 at 75%. The
-market's error is increasing in how lopsided the fight is, and that statement
-does not depend on the choice we made.
+favorite–longshot bias of a specific size. What survives every method is the *direction*
+of the gradient: holding the de-vig fixed and sliding the cutoff, the miss grows
+monotonically. Under proportional de-vigging that is +1.0 points at a 55% cutoff
+($p = 0.09$), +2.1 at 65%, +3.4 at 70% and +4.8 at 75%; under a power de-vig the
+same ordering holds at smaller magnitudes, significant only at the top. So the
+defensible claim is that the market's error **increases** with how lopsided the
+fight is — not that it has a particular size.
 
 The second test asks whether experience — either the gap between the two
 fighters or their combined total — tells us anything the price has not already
@@ -738,7 +759,7 @@ seemed to point past the gap cannot carry that conclusion.
 Read together, the four sections make the same methodological point from
 several directions: a formal test can confirm a gradient the eye
 already sees (the interaction here, the extremes in Question 1) and just as
-easily refuse one it thought it saw (the plateau in Question 1, the
+easily dissolve one it thought it saw (the apparent plateau in Question 1, the
 age-versus-gap story in Question 4, the experience effect in Question 3).
 
 ---
@@ -752,8 +773,9 @@ Weight division is the clearest case. It orders fight length across most of the
 card — a 29-percentage-point spread in how often fights reach the final bell,
 from women's strawweight to heavyweight — and the effect is concentrated in a
 single contrast:
-whether a fight ends in round one or goes the distance. Finishes in rounds two
-and three are nearly constant everywhere, between 12–21% and 6–9% respectively.
+whether a fight ends in round one or goes the distance. Round-3 finishes are
+flat everywhere (6–9%, $p = 0.95$) and round-2 finishes vary only modestly
+(12–21%), detectably but far less than round one.
 So weight does not make fights end gradually sooner; it makes them more likely
 to end immediately, and otherwise leaves the fight alone.
 
@@ -785,17 +807,19 @@ weight did for fight length.
 Both questions therefore end in the same methodological place. The useful output
 of a graph is not only the pattern it shows but the boundary of what that pattern
 can support, and in both cases a formal test was needed to find that boundary:
-the eye read a reversal into the heaviest divisions and an age effect into the
-heat map, and neither one held.
+the eye read a saturation point into the heaviest divisions and an age effect
+into the heat map. The first turned out to be an artifact of pooling two eras;
+the second could not be separated from the gap.
 
 The betting market closes the argument because it is the only factor that
 states its own prediction in advance and can therefore be marked. It is
 accurate where accuracy is hardest — close fights, where it is calibrated to
-within a point — and biased where it should be easiest, giving up 2.1 points on
-lopsided matchups it has had every opportunity to price correctly. And the
+within a point — and biased where it should be easiest, giving up one to two points on lopsided
+matchups it has had every opportunity to price correctly. And the
 natural explanation for that bias, that some fights are harder to price than
 others because the fighters are unproven, is not supported: experience adds
-nothing to the price, in either direction, at any point in the sixteen years.
+nothing detectable to the price, and our interval is wide enough that we cannot
+rule out a small contribution.
 
 So all four factors behave the same way. Weight stops explaining fight length
 at light heavyweight; era never explained the finish mix in aggregate at all;
@@ -810,7 +834,7 @@ test, not a graph, to locate that point.
 Several questions are visible from this analysis but could not be answered with
 the data and methods available to us.
 
-**Gender cannot be separated from weight.** All four women's divisions sit among
+**Gender cannot be separated from weight.** All three women's divisions sit among
 the five lightest, so any apparent difference between men's and women's fights
 is perfectly confounded with weight. The two lightest women's divisions cluster
 together in every specification we tried, but we cannot say whether that is
@@ -864,15 +888,15 @@ became more cautious would need round-by-round striking and control-time data,
 which this one-row-per-fight dataset does not carry.
 
 **Era is confounded with roster turnover.** The divisions did not hold still
-across the three eras: four women's divisions were added during the window, and
+across the three eras: the women's divisions were added during the window, and
 the heavyweight decline from 63% to 44% knockouts coincides with a near-complete
 change of roster. We cannot separate "the sport changed" from "different
 fighters are now competing", because the dataset identifies fights rather than
 following careers. Tracking individual fighters across eras would separate the
 two, and is the natural next step.
 
-**We cannot tell whether the favorite bias is exploitable.** The 2.1-point gap
-on clear favorites is a real miscalibration, but turning it into a claim about
+**We cannot tell whether the favorite bias is exploitable.** The gap on clear
+favorites looks like a real miscalibration, but turning it into a claim about
 betting would need the bookmaker's margin put back in, the price actually
 available at bet time rather than the archived closing line, and an account of
 how much money could move at that price before it shifts. Our dataset has one

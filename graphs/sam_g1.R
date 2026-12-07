@@ -60,7 +60,7 @@ g1 <- ggplot(bouts3, aes(x = minutes, colour = weight_class)) +
     x = "Minutes elapsed", y = "Share of bouts still going",
     caption = paste0(
       "Standard three-round bouts with a recorded duration, Mar 2010 - Mar 2026: n = 5,837 of 6,400. 554 bouts (8.7%) lack a duration - 48% of 2020 and 40% of 2021,\n",
-      "the empty-arena seasons - and 9 labelled three-round but ending in round 5 were dropped as miscoded. The four women's divisions are also among the five\n",
+      "the empty-arena seasons - and 9 labelled three-round but ending in round 5 were dropped as miscoded. The three women's divisions are also among the four\n",
       "lightest, so gender and weight cannot be separated here.")
   ) +
   theme_bw(base_size = 13) +

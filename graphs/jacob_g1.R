@@ -27,7 +27,7 @@ finish_data <- ufc |>
 short_names <- c(
   "Flyweight" = "Fly", "Bantamweight" = "Bantam", "Featherweight" = "Feather",
   "Lightweight" = "Light", "Welterweight" = "Welter", "Middleweight" = "Middle",
-  "Light Heavyweight" = "L. Heavy", "Heavyweight" = "Heavy",
+  "Light Heavyweight" = "L.Hv", "Heavyweight" = "Hvy",
   "Women's Strawweight" = "W Straw", "Women's Flyweight" = "W Fly",
   "Women's Bantamweight" = "W Bantam"
 )
@@ -62,13 +62,13 @@ g1 <- ggplot(tiles) +
             aes(x = xmid, y = (ymin + ymax) / 2, label = scales::percent(share, accuracy = 1)),
             color = "white", size = 3, fontface = "bold") +
   geom_text(data = filter(widths, xmax - xmin > 0.055),   # skip labels on very thin columns
-            aes(x = xmid, y = 1.05, label = short_names[as.character(weight_class)]),
+            aes(x = xmid, y = 1.13, label = short_names[as.character(weight_class)]),
             size = 2.8) +
   facet_wrap(~ era, ncol = 1) +
   scale_fill_manual(values = c("KO/TKO" = "#C0392B", "Submission" = "#2E86C1", "Decision" = "#7F8C8D")) +
   scale_y_continuous(labels = scales::percent_format(), breaks = seq(0, 1, 0.5)) +
   scale_x_continuous(breaks = NULL) +
-  coord_cartesian(ylim = c(0, 1.1), clip = "off") +
+  coord_cartesian(ylim = c(0, 1.24), clip = "off") +
   labs(
     title = "How UFC Fights End: Finish Mix by Division and Era",
     subtitle = paste0("Column width = division's share of that era's fights; tile height = share of its fights ending each way.

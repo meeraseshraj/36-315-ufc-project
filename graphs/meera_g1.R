@@ -54,15 +54,15 @@ g1 <- ggplot(age_summary, aes(x = gap_bin, y = p, color = division, group = divi
                                 "Lighter (125–145 lb)" = "#D55E00",
                                 "Middle (155–170 lb)" = "#009E73",
                                 "Heavier (185+ lb)" = "#0072B2")) +
-  scale_linewidth_manual(values = c(`FALSE` = 1.1, `TRUE` = 1.1), guide = "none") +
+  scale_linewidth_manual(values = c(`FALSE` = 0.9, `TRUE` = 1.8), guide = "none") +
   geom_hline(yintercept = 0.5, linetype = "dashed", colour = "grey55",
              linewidth = 0.4) +
   scale_y_continuous(labels = scales::percent) +
   annotate("rect", xmin = 2, xmax = 4, ymin = 0.553, ymax = 0.612,
-           fill = NA, colour = "#C9C4BC", linewidth = 0.4) +
+           fill = NA, colour = "#9A948B", linewidth = 0.5) +
   annotate("text", x = 2.6, y = 0.64, size = 3.3,
            label = "Middle and heavier fighters level off\nbetween a 3–4 and 7–9 year gap") +
-  annotate("text", x = 4.75, y = 0.80, hjust = 1, size = 3.3,
+  annotate("text", x = 4.75, y = 0.775, hjust = 1, size = 3.3,
            label = "Lighter fighters: younger one\nwins 80% at a 10+ year gap") +
   labs(title = "Does Youth Win? Younger Fighter's Win Rate by Age Gap and Division",
        subtitle = "Men's UFC bouts, 2010–2026",

@@ -41,8 +41,8 @@ there.
 > going in, and the pre-fight betting odds.
 >
 > The chart on the right is just how the fights are distributed across
-> divisions: lightweight and welterweight are the busiest, and the four
-> women's divisions on top are the smallest. That imbalance matters later, so
+> divisions: lightweight and welterweight are the busiest, and the three
+> women's divisions on top are among the smallest. That imbalance matters later, so
 > keep it in mind. **(pause)**
 >
 > Four factors, four questions, one each.
@@ -74,8 +74,9 @@ The first sentence and the table are exactly those two things. Do not skip them.
 > heavyweight and heavyweight sit on top of each other — 38.9 versus 38.4
 > percent — and a test can't tell them apart. **(pause)** Except that average is
 > hiding a reversal. Split the window and heavyweight goes the distance 31.5
-> percent of the time in the 2010s and 50 percent since 2022 — because, as
-> Jacob will show, its knockout rate collapsed. Weight orders fight length
+> percent of the time in the 2010s and 50 percent since 2022, on about 125 fights
+> each — p equals 0.027 — alongside the collapse in its knockout rate that Jacob
+> will show. Weight orders fight length
 > across the card, and at the top the ordering moves around over time.
 
 ---
@@ -97,7 +98,8 @@ The first sentence and the table are exactly those two things. Do not skip them.
 >
 > Division splits it hard. Heavyweight and light heavyweight run 42 to 63
 > percent knockouts; the women's divisions reach a decision two-thirds of the
-> time. Where a fight happens tells you how it ends. When it happens doesn't.
+> time. Where a fight happens tells you how it ends. When it happens barely moves
+> the overall mix — though it does shift things inside particular divisions.
 
 ---
 
@@ -132,7 +134,7 @@ The first sentence and the table are exactly those two things. Do not skip them.
 > **Aesthetics.** The x-axis is the age gap between the two fighters, binned in
 > years, from one-to-two up to ten-plus. The y-axis is the share of those fights
 > won by the younger fighter. Colour is weight band — orange lighter, green
-> middle, blue heavier — and the thick black line is all divisions combined.
+> middle, blue heavier — and the thicker dark-grey line is all divisions combined.
 > The two text callouts mark the level-off in the middle and the result at the
 > widest gaps.
 >
@@ -141,9 +143,9 @@ The first sentence and the table are exactly those two things. Do not skip them.
 >
 > But the climb depends on division. Follow the orange line — the lightest
 > divisions run all the way to 80 percent at a ten-year gap, while the middle
-> band flattens out around 57 and never recovers. That difference between the
-> lines is statistically significant, p equals 0.003. Youth is worth more the
-> lighter the division.
+> band flattens out around 57 through the middle bins before jumping to 71% at
+> ten-plus. That difference between the lines is significant, p equals 0.003.
+> Youth is worth most in the lightest divisions and least in the middle.
 
 ---
 
