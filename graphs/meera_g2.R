@@ -24,8 +24,11 @@ g2 <- ggplot(age_grid, aes(x = older_bin, y = younger_bin, fill = p)) +
   geom_tile(data = filter(age_grid, small), fill = NA,
             color = "darkorange", linewidth = 1.2) +
   geom_text(aes(label = cell_label), size = 3.2) +
+  # One cell (n = 2) hits 100% and was stretching the ramp so far that the
+  # red arm vanished from the legend and every real cell washed out.
   scale_fill_gradient2(low = "firebrick", mid = "white", high = "steelblue",
-                       midpoint = 0.5, labels = scales::percent) +
+                       midpoint = 0.5, limits = c(0.3, 0.7),
+                       oob = scales::squish, labels = scales::percent) +
   labs(title = "Is It the Gap or the Age? Younger Fighter's Win Rate by Both Fighters' Ages",
        subtitle = "Men's UFC bouts, 2010–2026. Orange outlines mark cells with fewer than 30 fights.",
        x = "Older fighter's age",

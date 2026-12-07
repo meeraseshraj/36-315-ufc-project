@@ -22,11 +22,11 @@ member, each isolating a single pre-fight factor across
 | # | Question | Lead | Status |
 |---|---|---|---|
 | 1 | Do the eleven weight divisions sort into a few distinct fight-length profiles, and does that ordering track weight all the way up? | Sam | Complete |
-| 2 | How has the mix of fight finishes changed across eras, and does it differ by division? | Jacob | In progress |
-| 3 | How does the predictive accuracy of betting odds vary with fighter experience and matchup competitiveness? | Harrison | In progress |
-| 4 | Does the younger fighter win more often as the age gap grows, and does that depend on division? | Meera | In progress |
+| 2 | How has the mix of fight finishes changed across eras, and does it differ by division? | Jacob | Complete |
+| 3 | How does the predictive accuracy of betting odds vary with fighter experience and matchup competitiveness? | Harrison | Complete |
+| 4 | Does the younger fighter win more often as the age gap grows, and does that depend on division? | Meera | Complete |
 
-## Headline finding so far
+## Headline findings
 
 Weight division predicts fight length well — the share of bouts reaching the
 final bell falls from **67%** (women's strawweight) to **38%** (heavyweight) —

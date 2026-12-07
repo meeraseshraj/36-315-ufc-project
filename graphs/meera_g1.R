@@ -43,18 +43,23 @@ age_summary <- bind_rows(by_division, all_divisions) |>
                                                 "Heavier (185+ lb)")),
          is_overall = division == "All divisions")
 
-dodge <- position_dodge(width = 0.4)
+dodge <- position_identity()
 
 g1 <- ggplot(age_summary, aes(x = gap_bin, y = p, color = division, group = division)) +
   geom_line(aes(linewidth = is_overall), position = dodge) +
   geom_point(position = dodge) +
-  scale_color_manual(values = c("All divisions" = "black",
-                                "Lighter (125–145 lb)" = "orange",
-                                "Middle (155–170 lb)" = "darkgreen",
-                                "Heavier (185+ lb)" = "cornflowerblue")) +
-  scale_linewidth_manual(values = c(`FALSE` = 0.6, `TRUE` = 1.4), guide = "none") +
+  # Okabe-Ito: every pair separable under protanopia and deuteranopia,
+  # and each at least 3:1 against the slide background.
+  scale_color_manual(values = c("All divisions" = "#4A4A4A",
+                                "Lighter (125–145 lb)" = "#D55E00",
+                                "Middle (155–170 lb)" = "#009E73",
+                                "Heavier (185+ lb)" = "#0072B2")) +
+  scale_linewidth_manual(values = c(`FALSE` = 1.1, `TRUE` = 1.1), guide = "none") +
+  geom_hline(yintercept = 0.5, linetype = "dashed", colour = "grey55",
+             linewidth = 0.4) +
   scale_y_continuous(labels = scales::percent) +
-  annotate("rect", xmin = 1.75, xmax = 4.25, ymin = 0.555, ymax = 0.61, alpha = 0.12) +
+  annotate("rect", xmin = 2, xmax = 4, ymin = 0.553, ymax = 0.612,
+           fill = NA, colour = "#C9C4BC", linewidth = 0.4) +
   annotate("text", x = 2.6, y = 0.64, size = 3.3,
            label = "Middle and heavier fighters level off\nbetween a 3–4 and 7–9 year gap") +
   annotate("text", x = 4.75, y = 0.80, hjust = 1, size = 3.3,

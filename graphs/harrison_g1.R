@@ -41,26 +41,49 @@ harrison_summary <- harrison_data |>
 # eye is not left to average the extreme low-n bins by hand.
 harrison_notes <- tibble::tibble(
   matchup  = factor(harrison_matchup_levels, levels = harrison_matchup_levels),
-  gap_bin  = c(-25, -25),
-  error_pp = c(13.5, 13.5),
+  gap_bin  = c(-26, 21),      # the free corner differs between panels
+  hj       = c(0, 1),
+  error_pp = c(7.4, 7.4),
   label = c(
-    paste0("The market gets these right.\n",
-           "Over all 3,335 competitive bouts the\n",
-           "favorite won 57.2% against a 58.0%\n",
-           "price - a 0.9 point gap (p = 0.31)."),
-    paste0("The market underprices these.\n",
-           "Over all 3,365 bouts the favorite won\n",
-           "75.9% against a 73.7% price - beating\n",
-           "it by 2.1 points (p = 0.004)."))
+    paste0("CALIBRATED. Over all 3,335 bouts,
+",
+           "57.2% actual vs 58.0% priced:
+",
+           "a 0.9 point gap (p = 0.31)."),
+    paste0("UNDERPRICED. Over all 3,365 bouts,
+",
+           "75.9% actual vs 73.7% priced:
+",
+           "+2.1 points (p = 0.004)."))
 )
+
+harrison_summary$error_pp_orig <- harrison_summary$error_pp
+
+# The overall calibration miss per matchup type - the number the section is
+# actually about, drawn as a line so it is a mark and not only prose.
+harrison_means <- harrison_data |>
+  dplyr::group_by(matchup) |>
+  dplyr::summarise(mean_error = mean(error_pp), .groups = "drop")
 
 g1 <- ggplot(harrison_summary, aes(x = gap_bin, y = error_pp, color = matchup)) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "grey45") +
+  geom_hline(data = harrison_means, aes(yintercept = mean_error, colour = matchup),
+             linewidth = 0.8, alpha = 0.55) +
   geom_point(aes(size = fights), alpha = 0.9) +
-  geom_text(data = harrison_notes, aes(label = label), hjust = 0, vjust = 1,
+  geom_text(data = harrison_notes, aes(label = label, hjust = hj), vjust = 1,
             size = 3.1, lineheight = 1.05, colour = "grey15",
             show.legend = FALSE, inherit.aes = TRUE) +
-  coord_cartesian(ylim = c(-22, 14)) +
+  # Clamp to where the data actually are. The two bins outside this range
+  # (29 and 30 fights) are drawn as triangles at the boundary and labelled.
+  geom_point(data = transform(subset(harrison_summary, abs(error_pp) > 7),
+                              error_pp = sign(error_pp) * 6.6),
+             aes(size = fights), shape = 17, show.legend = FALSE) +
+  geom_text(data = transform(subset(harrison_summary, abs(error_pp) > 7),
+                             error_pp = sign(error_pp) * 6.6),
+            aes(label = sprintf("%.0f pp, n=%d", error_pp_orig, fights),
+                hjust = ifelse(gap_bin > 0, 1, 0)),
+            vjust = 2.2, size = 2.6, colour = "grey35", show.legend = FALSE) +
+  coord_cartesian(ylim = c(-7.6, 7.6)) +
   facet_wrap(~ matchup, nrow = 1) +
   scale_color_manual(values = harrison_colors, guide = "none") +
   scale_size_continuous(name = "Fights per point", range = c(2.3, 7)) +

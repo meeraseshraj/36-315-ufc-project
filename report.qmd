@@ -37,7 +37,9 @@ We approach that through four smaller questions, one per group member, each
 isolating a single pre-fight factor: the weight division a fight takes place in,
 the era it happens in, the age gap between the two fighters, and what the
 betting market thought beforehand. Each question is answered with two graphs
-built from the same set of `r format(nrow(ufc_raw), big.mark = ",")` fights.
+drawn from the same pool of `r format(nrow(ufc_raw), big.mark = ",")` fights,
+though each question keeps a different subset of it — the sample-scope table
+below states exactly which.
 
 The answer that emerges from the fight-length question is that a pre-fight
 factor can be strongly predictive and still run out of explanatory power. Weight
@@ -60,8 +62,9 @@ opposite directions and cancel.
 The age-gap question lands in the same place by a different route. The younger
 fighter wins about 52% of the time when the two are a year or two apart and
 about 71% of the time when they are ten or more years apart, and how steeply
-that climbs depends on the division: each extra year of age gap is worth roughly
-twice as much in the lightest divisions as in the middle of the card. But the
+that climbs depends on the division: each extra year of age gap multiplies the
+younger fighter's odds by about 1.12 in the lightest divisions against 1.03 in
+the middle of the card. But the
 appealing follow-up story — that what really matters is the older fighter being
 old, rather than the gap itself — does not survive a test. Once both fighters'
 ages are allowed to act separately, they contribute in equal and opposite
@@ -119,9 +122,18 @@ Each question uses a slightly different subset of the fights, for reasons
 specific to that question. We state them together here so that percentages
 quoted in different sections can be compared correctly.
 
+One of those subsets needs a warning rather than a footnote. The fight-length
+question requires a recorded duration, and **554 of the 6,400 three-round bouts
+do not have one**. That missingness is not random: it runs at 2–7% through
+2010–2019, jumps to **48% in 2020 and 40% in 2021** — the empty-arena seasons —
+and is 0% from 2022 on. It also varies by division ($\chi^2 = 38.3$ on 10 df,
+$p = 3\times10^{-5}$). Question 1's sample therefore under-represents 2020–2021
+by roughly half, while Questions 2 and 3 keep those fights. Any comparison
+*across* our four questions should keep that in mind.
+
 | Question | Sample used | Why |
 |---|---|---|
-| Fight length (Sam) | Standard three-round bouts with a decided winner, **n = `r format(nrow(bouts3), big.mark = ",")`** | Every fight must have the same 15 minutes available, or durations are not comparable |
+| Fight length (Sam) | Standard three-round bouts with a decided winner **and a recorded duration**, **n = `r format(nrow(bouts3), big.mark = ",")`** of 6,400 | Every fight must have the same 15 minutes available, or durations are not comparable. 554 bouts (8.7%) are dropped for missing duration and 9 as miscoded — see the note below |
 | Finish mix (Jacob) | Fights ending in a KO/TKO, a submission or a judges' decision, **n = 6,819** | Disqualifications, no contests and overturned results are not a way of *finishing* a fight, so they would distort the three-way mix |
 | Betting accuracy (Harrison) | Fights with usable odds for both corners and a complete prior record for both fighters, **n = 6,700** | A fight with no quoted price cannot be scored for accuracy, and the odds have to be de-vigged before they can be read as probabilities |
 | Age gap (Meera) | Men's bouts with a decided winner where the two fighters are different ages, **n = 5,753** | Same-age fights have no younger fighter, and women's bouts (about 900) are too few to split across five age-gap bins |
@@ -172,14 +184,33 @@ source("graphs/sam_g1.R")
 g1
 ```
 
-Fight length is ordered by weight, and the order is visible from the first minute
+Fight length broadly tracks weight, and the ordering is visible from the first minute
 onward. At the final bell, 67% of women's strawweight bouts are still going
 against 38% of heavyweight bouts — a 29-point spread on the same fifteen minutes.
 
-But the ordering does not continue all the way up. Light heavyweight and
-heavyweight finish at 38.9% and 38.4%, and a bootstrap confidence interval for
-that difference includes zero. The gradient tracks weight up to light heavyweight
-and then **saturates**: the top two divisions are one profile, not two.
+Two things complicate that ordering, and both matter.
+
+The first is that it is not strictly monotone. Women's bantamweight reaches the
+final bell 63.1% of the time, above flyweight's 56.5% despite giving away ten
+pounds — the women's divisions sit above where weight alone would put them,
+which is the gender confound we return to in Future Work.
+
+The second is at the top, and it is more interesting. Pooled over the whole
+window, light heavyweight and heavyweight are indistinguishable — 38.9% and
+38.4%, a difference a KS test cannot detect ($p = 0.63$, below). It is tempting
+to call that a saturation point. **But that equality is an average of two
+opposite regimes.** Split the window and the sign flips: in 2010–2019
+heavyweight went the distance *less* often than light heavyweight (31.5% versus
+39.3%), while in 2022–2026 it did so *more* often, and by a wide margin (50.0%
+versus 35.4%). Question 2 supplies the mechanism — heavyweight KO/TKOs fall from
+63% to 44% across the same window, and fewer knockouts mean longer fights.
+
+We are underpowered to call the recent reversal on its own (n = 127 and 124;
+permutation KS $p = 0.068$), so the honest statement is narrower than either
+"the gradient saturates" or "it inverts": **weight orders fight length across
+most of the card, and at the top the ordering is unstable over time rather than
+simply absent.** A single pooled number hides that, which is the methodological
+point of this section.
 
 Having established that the distributions differ, we next ask whether the eleven
 divisions collapse into a smaller number of groups.
@@ -194,13 +225,19 @@ g2
 
 Clustering the divisions on their timing signature alone produces three groups:
 the heaviest divisions, the lightest women's divisions, and a broad middle. The
-grouping is only partly stable. Across four feature sets and three linkage
-methods, `{Light Heavyweight, Heavyweight}` and
-`{Women's Strawweight, Women's Flyweight}` hold together in all twelve
-specifications, but **middleweight moves** — it joins the heavy group in six and
-the middle group in five.
+grouping is only partly stable, and we can say exactly how. Re-running the
+clustering across four feature sets and three linkage methods gives twelve
+specifications; `{Light Heavyweight, Heavyweight}` and
+`{Women's Strawweight, Women's Flyweight}` survive **all twelve**, but
+**middleweight moves**: it clusters with neither anchor in six, with the heavy
+group in three, and with the middle group in three. The code is in the
+statistical analysis section — a three-cluster picture is worth showing only
+alongside how much of it is an artifact of the choices behind it.
 
-The columns also localise the effect. Round-2 finishes (12–21%) and round-3
+The columns also localise the effect. Round-3 finishes are statistically
+indistinguishable across divisions (6.4–8.8%, $\chi^2 = 3.93$ on 10 df,
+$p = 0.95$) and round-2 finishes vary only modestly, though detectably
+(12.3–21.4%, $p = 0.002$). Round-2 and round-3
 finishes (6–9%) are nearly flat across all eleven divisions. Essentially the
 entire between-division signal lives in one contrast: **finishing in round one
 versus going the distance.** Weight does not make fights end steadily earlier
@@ -241,7 +278,8 @@ Division, however, separates fights far more than era does. Heavyweight and
 light heavyweight are the most knockout-heavy divisions in every era, with
 KO/TKO shares of 44–63% and 42–48%, while the women's divisions are the most
 decision-heavy, at roughly 58–67% decisions wherever the tiles are large enough
-to label. Within a division, the largest shift is in heavyweight, where KO/TKOs
+to label. Within a division, the largest shift among those with enough fights
+to be reliable is heavyweight, where KO/TKOs
 fall from 63% to 44% across the three eras, while lightweight moves the other
 way, rising from 25% to 37%. The takeaway for our question is that the finish
 mix is stable overall but not uniform: *where* a fight takes place tells us far
@@ -319,16 +357,28 @@ The answer splits cleanly by matchup type, and not at all by experience. In
 competitive bouts the market is essentially perfect: across all 3,335 of them
 the favorite won 57.2% against a 58.0% price, a 0.9-point gap that a
 one-sample test cannot distinguish from zero (p = 0.31). In clear-favorite
-bouts it is consistently off in one direction: the favorite won 75.9% against a
-73.7% price, **beating the price by 2.1 points** (95% CI 0.7 to 3.5,
-p = 0.004). Bettors systematically overvalue underdogs when the matchup is
-lopsided.
+bouts it is consistently off in one direction: the favorite won 75.9% of the
+time while the average de-vigged price implied 73.7%, **a 2.1-point miss**
+(95% CI 0.7 to 3.5, p = 0.004). That is the shape of the classic
+favorite–longshot bias.
 
-Experience does nothing. Within the bins holding 92% of the fights — gaps
+One caveat belongs here rather than in a footnote, because it is larger than the
+effect. Removing a bookmaker's margin is not a single well-defined operation,
+and we chose one method (proportional). The average margin in this sample is 3.5
+points — bigger than the 2.1-point result — and the proportional method strips
+more of it from the favorite than from the underdog, which pushes the estimate
+in exactly the direction we report. Under an additive split the miss falls to
+1.5 points (p = 0.04); under a power de-vig it falls to 1.1 points with an
+interval including zero (p = 0.14). What survives every method is the
+*gradient*: the miss grows with how lopsided the fight is, from +1.0 points at a
+55% cutoff to +4.8 at 75%. We report the level because it is concrete, but the
+gradient is the more defensible finding.
+
+Experience does nothing. Within the bins holding 92% of the plotted fights — gaps
 within ten bouts either way — every point sits between −3.4 and +2.9 points,
-with no slope in either panel. The dramatic swings are all at the edges: the
-−21-point band holds 29 fights and the −13-point band holds 30, which at that
-sample size is noise rather than signal. A formal test agrees, and is reported
+with no slope in either panel. The dramatic swings are all at the edges, and
+they are the two smallest points on the chart: a −20.9-point miss on 29
+competitive bouts, and a −13.1-point miss on 30 clear-favorite bouts. A formal test agrees, and is reported
 in the statistical analysis section below.
 
 If experience does not matter as a *gap* between two fighters, it might still
@@ -391,7 +441,7 @@ g2
 
 The clearest pattern is that the win rate goes up a lot as you move left to right, meaning as the older fighter gets older. For example, when the younger fighter is 28–30, their win rate climbs from 51% against someone 28–30 up to 71% against someone 40+. Moving up and down within a column changes a lot less. In the 37–39 column, the younger fighter wins around 64–66% whether they're 25–27, 28–30, or 31–33, even though the gap is shrinking as you go up. Taken at face value, that looks like the older fighter's actual age mattering more than the gap itself: once a fighter is in their late 30s, they lose to younger opponents fairly consistently no matter how much younger those opponents are. I want to be careful with that reading, though, because the cells it rests on are thin. When I test it formally on all 5,753 fights (see the statistical analysis section), a model that uses both fighters' ages separately fits no better than one that uses the gap alone, $p = 0.16$. So the pattern in the map is suggestive, but this data cannot actually separate "the older fighter is old" from "the gap is large."
 
-But interestingly, the cells where both fighters are in the same age range are the lowest in their rows (51% when both are 28–30, 45% when both are 31–33, and 55% when both are 34–36), so when both fighters are 31–33, the younger one actually only wins 45% of the time. That's the deepest red on the map — the only other cell below 50% is the 49% when the younger fighter is 25–27 against someone 27 or under — and it lines up with what I saw in the line graph, where a small gap doesn't give youth much of an edge and experience might even help a little. I'd be careful with the orange cells though. The 100% in the bottom right corner is only 2 fights, and the other outlined cells have between 19 and 28 fights, so those percentages could easily change with more data. So the honest version of the story is less "younger always wins" and more "youth's edge grows with the gap, and whether that is really about the older fighter's age is something this data cannot settle."
+But interestingly, the cells where both fighters sit in the same age range are the lowest or joint-lowest in their rows (51% when both are 28–30, 45% when both are 31–33, and 54.8% when both are 34–36, which ties the 54.6% beside it), so when both fighters are 31–33, the younger one actually only wins 45% of the time. That's the deepest red on the map — the only other cell below 50% is the 49% when the younger fighter is 25–27 against someone 27 or under — and it lines up with what I saw in the line graph, where a small gap doesn't give youth much of an edge and experience might even help a little. I'd be careful with the orange cells though. The 100% in the bottom right corner is only 2 fights, and the other outlined cells have between 19 and 28 fights, so those percentages could easily change with more data. So the honest version of the story is less "younger always wins" and more "youth's edge grows with the gap, and whether that is really about the older fighter's age is something this data cannot settle."
 
 ---
 
@@ -447,6 +497,59 @@ genuinely different duration distributions, so the separation visible in the
 graph is not sampling noise. Comparing the top two divisions gives **D = 0.047,
 p = 0.63**: no detectable difference at all.
 
+Two further claims in Question 1 rest on computation rather than on the graph,
+so we run them here rather than assert them: the bootstrap interval behind "no
+detectable gap", and how much of the three-cluster picture is an artifact of the
+choices behind it.
+
+```{r}
+#| label: q1-robustness
+#| echo: true
+set.seed(315)
+# (a) bootstrap CI for the Light Heavyweight - Heavyweight gap
+lhw <- bouts3$went_distance[bouts3$weight_class == "Light Heavyweight"]
+hw  <- bouts3$went_distance[bouts3$weight_class == "Heavyweight"]
+bs  <- replicate(5000, mean(sample(lhw, length(lhw), TRUE)) -
+                       mean(sample(hw,  length(hw),  TRUE)))
+cat(sprintf("LHW - HW = %+.2f pp,  95%% bootstrap CI [%+.2f, %+.2f]\n",
+            100 * (mean(lhw) - mean(hw)),
+            100 * quantile(bs, .025), 100 * quantile(bs, .975)))
+
+# (b) is the three-cluster structure an artifact? 4 feature sets x 3 linkages
+feature_sets <- list(
+  "all four, scaled"      = scale(sig),
+  "r1 + distance, scaled" = scale(sig[, c("pct_r1", "pct_dist")]),
+  "all four, unscaled"    = sig,
+  "finish rounds only"    = scale(sig[, c("pct_r1", "pct_r2", "pct_r3_stop")]))
+
+grid <- expand.grid(features = names(feature_sets),
+                    linkage  = c("complete", "average", "ward.D2"),
+                    stringsAsFactors = FALSE)
+grid$middleweight <- mapply(function(f, l) {
+  g <- cutree(hclust(dist(feature_sets[[f]]), method = l), 3)
+  if (g["Middleweight"] == g["Heavyweight"]) "heavy group"
+  else if (g["Middleweight"] %in% g[c("Welterweight", "Lightweight")]) "middle group"
+  else "neither"
+}, grid$features, grid$linkage)
+grid$top_pair_holds <- mapply(function(f, l) {
+  g <- cutree(hclust(dist(feature_sets[[f]]), method = l), 3)
+  unname(g["Light Heavyweight"] == g["Heavyweight"])
+}, grid$features, grid$linkage)
+
+knitr::kable(as.data.frame(table(`Middleweight joins` = grid$middleweight)),
+             caption = sprintf(
+               "Middleweight across 12 specifications. {LHW, HW} hold together in %d of 12.",
+               sum(grid$top_pair_holds)))
+```
+
+The interval on the top-two gap runs from **−6.1 to +7.0 points**, which is the
+honest width of "indistinguishable": it is wide enough to contain a difference
+the size of a one-division step, so the test rules out a *large* gap rather than
+establishing equality. And middleweight lands in a different group depending on
+which features and linkage we pick, while the two anchor pairs never move. Where
+the structure is real it is immovable; where it is an artifact it moves with the
+method.
+
 That second result is the important one. It is what "the ordering saturates"
 means stated as a formal test, and it agrees with the bootstrap confidence
 interval reported above. Weight predicts fight length across most of the range,
@@ -475,7 +578,13 @@ rbind(
                                                finish_data$era)),
   `Finish type vs. division` = cramers_v(table(finish_data$finish_type,
                                                finish_data$weight_class))
-) |> round(4) |> knitr::kable()
+) |> as.data.frame() |>
+  within({
+    # never print p = 0.0000; a p-value below the rounding floor is reported as such
+    `p-value` <- ifelse(`p-value` < 1e-4, "< 0.0001", sprintf("%.4f", `p-value`))
+    `chi-squared` <- round(`chi-squared`, 2)
+    `Cramer's V`  <- round(`Cramer's V`, 3)
+  }) |> knitr::kable()
 ```
 
 The contrast could hardly be sharper. Era is **not detectable at all**:
@@ -487,7 +596,8 @@ the effect size.
 
 That still leaves Jacob's third claim, that era moves things *inside* some
 divisions even though it cancels overall. Testing era separately within each of
-the four busiest men's divisions bears it out, and identifies the same two the
+the two busiest men's divisions and the two the graphs single out bears it out,
+and identifies the same two the
 graphs single out: the finish mix shifted significantly in lightweight
 ($\chi^2 = 14.98$, $p = 0.005$) and heavyweight ($\chi^2 = 13.69$, $p = 0.008$),
 but not in welterweight ($p = 0.43$) or middleweight ($p = 0.35$). Era is real
@@ -529,6 +639,42 @@ Competitive bouts come back calibrated: a mean error of −0.86 points with a
 confidence interval straddling zero, $p = 0.31$. Clear-favorite bouts do not:
 favorites beat their price by 2.12 points, interval 0.70 to 3.54,
 $p = 0.004$. That is the classic longshot bias, and the test puts a size on it.
+
+Before reading too much into the 2.1 points, we should check how much of it is
+our own doing. The margin we removed averages 3.5 points — larger than the
+effect — and there is more than one standard way to remove it.
+
+```{r}
+#| label: devig-sensitivity
+#| echo: true
+fav <- pmax(harrison_data$red_raw, harrison_data$blue_raw)
+dog <- pmin(harrison_data$red_raw, harrison_data$blue_raw)
+won <- harrison_data$favorite_won
+
+methods <- list(
+  "Proportional (used above)" = fav / (fav + dog),
+  "Additive (equal share)"    = fav - (fav + dog - 1) / 2,
+  "Power (solve a^k + b^k = 1)" = mapply(function(a, b) {
+      k <- tryCatch(uniroot(function(k) a^k + b^k - 1, c(0.5, 3))$root,
+                    error = function(e) NA_real_)
+      a^k }, fav, dog))
+
+t(sapply(methods, function(p) {
+  hi <- p >= 0.65
+  tt <- t.test(100 * (won[hi] - p[hi]))
+  c(`miss (pp)` = unname(tt$estimate), `CI low` = tt$conf.int[1],
+    `CI high` = tt$conf.int[2], p = tt$p.value)
+})) |> round(3) |> knitr::kable()
+```
+
+The sign is stable; the significance is not. Proportional de-vigging gives
++2.12 points ($p = 0.004$), additive +1.46 ($p = 0.04$), and a power de-vig
++1.05 with an interval spanning zero ($p = 0.14$). We therefore cannot claim a
+favorite–longshot bias of a specific size. What does survive every method is the
+*gradient*: holding the de-vig fixed and sliding the cutoff, the miss grows
+monotonically — +1.0 points at 55%, +2.1 at 65%, +3.4 at 70%, +4.8 at 75%. The
+market's error is increasing in how lopsided the fight is, and that statement
+does not depend on the choice we made.
 
 The second test asks whether experience — either the gap between the two
 fighters or their combined total — tells us anything the price has not already
@@ -602,9 +748,10 @@ age-versus-gap story in Question 4, the experience effect in Question 3).
 Across these questions, the most useful finding is not that pre-fight factors
 predict outcomes — it is **where each factor stops predicting them.**
 
-Weight division is the clearest case. It governs fight length across nine of the
-eleven divisions, producing a 29-percentage-point spread in how often fights
-reach the final bell, and the effect is concentrated in a single contrast:
+Weight division is the clearest case. It orders fight length across most of the
+card — a 29-percentage-point spread in how often fights reach the final bell,
+from women's strawweight to heavyweight — and the effect is concentrated in a
+single contrast:
 whether a fight ends in round one or goes the distance. Finishes in rounds two
 and three are nearly constant everywhere, between 12–21% and 6–9% respectively.
 So weight does not make fights end gradually sooner; it makes them more likely
@@ -679,7 +826,7 @@ needs a mixed-effects model with a per-fighter random effect, which is beyond
 the methods covered in this course.
 
 **Five-round fights are excluded.** The fight-length question requires every
-bout to have the same fifteen minutes available, so the 661 championship bouts
+bout to have the same fifteen minutes available, so the 648 five-round bouts
 scheduled for five rounds were dropped. Whether the same weight gradient holds
 over twenty-five minutes is genuinely open, and it is the more interesting case:
 title fights match the best fighters in each division, so the pacing may differ

@@ -112,6 +112,22 @@ on_paper <- theme(
   strip.background  = element_rect(fill = "#ECE8E2", colour = NA)
 )
 
+# Figures are downscaled to the 5.7in text block, which shrinks every glyph
+# inside them. `bump()` scales in-plot text back up so a point is a point.
+bump <- function(p, k = 1.35) {
+  for (i in seq_along(p$layers)) {
+    ap <- p$layers[[i]]$aes_params
+    if (!is.null(ap$size) && inherits(p$layers[[i]]$geom, "GeomText"))
+      p$layers[[i]]$aes_params$size <- ap$size * k
+  }
+  p
+}
+slide_type <- theme(axis.text  = element_text(size = 11),
+                    axis.title = element_text(size = 12),
+                    legend.text = element_text(size = 11),
+                    strip.text  = element_text(size = 12),
+                    plot.subtitle = element_text(size = 10.5))
+
 # =====================================================================
 # TEAM: SLIDE RULES — read before you build your slide.
 #
@@ -202,16 +218,16 @@ ufc |>
 :::
 :::
 
-## Fight length tracks weight — until it stops at the top
+## Weight orders fight length — except at the very top
 
 \speaker{Sam Ethan Mathew}{Question 1 — fight length}
 
 ```{r}
-#| fig-width: 13.2
-#| fig-height: 5.6
+#| fig-width: 10.6
+#| fig-height: 4.6
 #| out-width: "100%"
 source("graphs/sam_g1.R")
-g1 + labs(title = NULL, caption = NULL) + on_paper
+bump(g1, 1.15) + labs(title = NULL, caption = NULL) + on_paper + slide_type
 ```
 
 <!-- SAM'S ONE MINUTE:
@@ -227,21 +243,18 @@ g1 + labs(title = NULL, caption = NULL) + on_paper
 \speaker{Jacob Quan}{Question 2 — finish mix}
 
 ```{r}
-#| fig-width: 10.5
-#| fig-height: 4.95
+#| fig-width: 7.9
+#| fig-height: 3.75
 #| out-width: "100%"
 source("graphs/jacob_g1.R")
 # Slide version: the report's caption and title are redundant here, and the
 # in-tile text needs to be larger once the mosaic is scaled down to one frame.
 g1_slide <- g1 + labs(title = NULL, caption = NULL)
-g1_slide$layers[[2]]$aes_params$size <- 3.5   # percentage labels inside tiles
-g1_slide$layers[[3]]$aes_params$size <- 3.3   # division names above columns
-g1_slide$layers[[4]]$aes_params$size <- 3.2   # the callout under the bottom panel
-g1_slide + on_paper +
-  theme(plot.subtitle = element_text(size = 12.5),
-        strip.text    = element_text(size = 13),
-        legend.text   = element_text(size = 12),
-        axis.text     = element_text(size = 10))
+g1_slide$layers[[2]]$aes_params$size <- 3.0   # percentage labels inside tiles
+g1_slide$layers[[3]]$aes_params$size <- 2.9   # division names above columns
+g1_slide + on_paper + slide_type +
+  theme(plot.subtitle = element_text(size = 9.5, lineheight = 1.2),
+        axis.text     = element_text(size = 9))
 ```
 
 <!-- JACOB'S ONE MINUTE:
@@ -262,11 +275,11 @@ g1_slide + on_paper +
 \speaker{Harrison Quach}{Question 3 — betting odds}
 
 ```{r}
-#| fig-width: 11.2
-#| fig-height: 5.0
+#| fig-width: 7.8
+#| fig-height: 3.7
 #| out-width: "100%"
 source("graphs/harrison_g1.R")
-g1 + labs(title = NULL, caption = NULL) + on_paper
+bump(g1, 1.4) + labs(title = NULL, caption = NULL) + on_paper + slide_type
 ```
 
 <!-- HARRISON'S ONE MINUTE:
@@ -289,11 +302,11 @@ g1 + labs(title = NULL, caption = NULL) + on_paper
 \speaker{Meera Rajendran}{Question 4 — age gap}
 
 ```{r}
-#| fig-width: 11.5
-#| fig-height: 5.2
+#| fig-width: 7.8
+#| fig-height: 3.7
 #| out-width: "100%"
 source("graphs/meera_g1.R")
-g1 + labs(title = NULL) + on_paper
+bump(g1, 1.4) + labs(title = NULL) + on_paper + slide_type
 ```
 
 <!-- MEERA'S ONE MINUTE:

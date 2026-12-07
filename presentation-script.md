@@ -30,9 +30,10 @@ there.
 ## Slide 2 — The data · *Sam* · ~50 seconds
 
 > One row in our dataset is **one fight** — a single bout between a red-corner
-> and a blue-corner fighter. We have 7,177 of them, every UFC bout from March
-> 2010 to March 2026, across all eleven weight divisions, with 118 variables
-> recorded per fight.
+> and a blue-corner fighter. The `r_` and `b_` columns you'll see are those two
+> corners. We have 7,177 fights, every UFC bout from March 2010 to March 2026,
+> with 118 variables recorded on each. We work with the eleven weight divisions
+> that have enough fights to analyse, which is 7,068 of them.
 >
 > The table on the left is the handful we actually use. For each fight we know
 > the division, how long it lasted, how it ended — knockout, submission or
@@ -69,9 +70,13 @@ The first sentence and the table are exactly those two things. Do not skip them.
 > 38% of heavyweight ones — a 29-point spread on the same fifteen minutes.
 > **(pause)**
 >
-> But the ordering stops. Light heavyweight and heavyweight sit on top of each
-> other — 38.9 versus 38.4 percent — and a KS test can't tell them apart,
-> p equals 0.63. Weight predicts fight length right up until it doesn't.
+> But at the very top it breaks down. Pooled over sixteen years, light
+> heavyweight and heavyweight sit on top of each other — 38.9 versus 38.4
+> percent — and a test can't tell them apart. **(pause)** Except that average is
+> hiding a reversal. Split the window and heavyweight goes the distance 31.5
+> percent of the time in the 2010s and 50 percent since 2022 — because, as
+> Jacob will show, its knockout rate collapsed. Weight orders fight length
+> across the card, and at the top the ordering moves around over time.
 
 ---
 
@@ -110,10 +115,12 @@ The first sentence and the table are exactly those two things. Do not skip them.
 > percent; orange is a clear favourite.
 >
 > **Takeaway.** On competitive fights the market is essentially perfect —
-> favourites won 57.2% against a 58.0% price, p equals 0.31. **(pause)**
-> On lopsided fights it is consistently wrong in one direction: 75.9% against a
-> 73.7% price. Bettors overvalue underdogs. And experience explains none of it —
-> the big swings are the tiny bins.
+> favourites won 57.2 percent against a 58.0 percent price. **(pause)** On
+> lopsided fights it misses in one direction, by about two points. The size of
+> that miss depends on how you strip out the bookmaker's margin, so what I'd
+> stand behind is the *trend*: the more lopsided the fight, the bigger the
+> miss — one point, two points, nearly five as you go up. And experience
+> explains none of it; the big swings are the thirty-fight bins.
 
 ---
 
@@ -132,14 +139,20 @@ The first sentence and the table are exactly those two things. Do not skip them.
 > **Takeaway.** Overall, youth wins more as the gap grows: 52% when the two are
 > a year or two apart, 71% at ten years or more. **(pause)**
 >
-> But the climb depends on division. Each extra year of gap is worth about 1.12
-> times the odds in the lightest divisions and only 1.03 in the middle — and
-> that difference is statistically significant, p equals 0.003. Youth is worth
-> more the lighter the division.
+> But the climb depends on division. Follow the orange line — the lightest
+> divisions run all the way to 80 percent at a ten-year gap, while the middle
+> band flattens out around 57 and never recovers. That difference between the
+> lines is statistically significant, p equals 0.003. Youth is worth more the
+> lighter the division.
 
 ---
 
 ## Slide 7 — Closing · *Jacob or Sam* · ~15 seconds
+
+> **Timing note.** Title (10s) + data (50s) + four minutes + this closing is
+> 5:15 against a 5:00 cap. Either drop this slide and end on Meera, or trim the
+> data slide to 35 seconds by cutting the division-chart sentence. Decide in
+> rehearsal, not on the day.
 
 > So: every factor we looked at predicts something, and then stops. Weight stops
 > at light heavyweight. Era never worked in aggregate. Age works only through
