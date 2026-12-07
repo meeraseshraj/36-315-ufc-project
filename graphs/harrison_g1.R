@@ -82,7 +82,7 @@ g1 <- ggplot(harrison_summary, aes(x = gap_bin, y = error_pp, color = matchup)) 
                              error_pp = sign(error_pp) * 6.6),
             aes(label = sprintf("%.0f pp, n=%d", error_pp_orig, fights),
                 hjust = ifelse(gap_bin > 0, 1, 0)),
-            vjust = 2.2, size = 2.6, colour = "grey35", show.legend = FALSE) +
+            vjust = 2.2, size = 3.0, colour = "grey35", show.legend = FALSE) +
   coord_cartesian(ylim = c(-7.6, 7.6)) +
   facet_wrap(~ matchup, nrow = 1) +
   scale_color_manual(values = harrison_colors, guide = "none") +

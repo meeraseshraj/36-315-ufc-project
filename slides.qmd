@@ -1,7 +1,7 @@
 ---
 title: "What Decides a UFC Fight?"
 subtitle: "Four pre-fight factors, 7,177 fights, 2010--2026"
-author: "Sam Ethan Mathew \\enspace·\\enspace Meera Rajendran \\enspace·\\enspace Jacob Quan \\enspace·\\enspace Harrison Quach"
+author: "Sam Ethan Mathew \\enspace·\\enspace Jacob Quan \\enspace·\\enspace Harrison Quach \\enspace·\\enspace Meera Rajendran"
 institute: "36-315 Statistical Graphics \\& Visualization \\enspace·\\enspace Carnegie Mellon \\enspace·\\enspace Fall 2026"
 date: "2026-12-07"
 date-format: long
@@ -353,13 +353,16 @@ g1 + labs(title = NULL, caption = NULL,
 
 ```{r}
 #| fig-width: 5.5
-#| fig-height: 2.95
+#| fig-height: 3.02
 #| out-width: "100%"
 source("graphs/meera_g1.R")
 g1 + labs(title = NULL, colour = NULL, y = "Younger fighter's win rate") +
+  # four keys at legible size overrun one row, and the lb ranges are what tell
+  # the audience what "lighter" means, so wrap rather than shorten
+  guides(colour = guide_legend(nrow = 2, byrow = TRUE)) +
   on_paper + slide_type +
   theme(plot.margin = margin(4, 4, 4, 4),
-        legend.text = element_text(size = 8))
+        legend.text = element_text(size = 9.5))
 ```
 
 <!-- MEERA'S ONE MINUTE:
@@ -394,14 +397,14 @@ ordering and starts moving with the era.}
 ways and cancel in aggregate.}
 \end{column}
 \begin{column}{0.225\textwidth}
-{\color{accent}\textbf{Age}} \\[2mm]
-{\small Predicts the winner through the gap. Whether the ages themselves
-matter is beyond what this data can separate.}
-\end{column}
-\begin{column}{0.225\textwidth}
 {\color{accent}\textbf{The market}} \\[2mm]
 {\small Calibrated on close fights, off by one to two points on lopsided
 ones, and experience adds nothing we can detect.}
+\end{column}
+\begin{column}{0.225\textwidth}
+{\color{accent}\textbf{Age}} \\[2mm]
+{\small Predicts the winner through the gap. Whether the ages themselves
+matter is beyond what this data can separate.}
 \end{column}
 \end{columns}
 
