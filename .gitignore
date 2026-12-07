@@ -33,3 +33,7 @@ Thumbs.db
 
 # Course materials (c) the instructor - on Canvas, not redistributed here
 rubrics/
+
+# stray plot exports (the ggsave calls were removed)
+graph1_survival.png
+graph2_heatmap.png
