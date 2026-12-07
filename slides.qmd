@@ -239,7 +239,7 @@ pd <- setNames(profile$pct_dist, as.character(profile$weight_class))
 ends <- data.frame(
   y   = c(pd["Women's Strawweight"], pd["Lightweight"],
           mean(pd[c("Light Heavyweight", "Heavyweight")])),
-  lab = c("W-Straw 67%", "Light 50%", "L.Heavy + Heavy  39%"))
+  lab = c("W-Straw 67%", "Light 50%", "L.Hv + Hvy 39%"))
 
 ggplot(bouts3, aes(x = minutes, colour = weight_class)) +
   stat_ecdf(aes(y = 100 * (1 - after_stat(y)), group = weight_class),
@@ -288,18 +288,18 @@ source("graphs/jacob_g1.R")
 # Slide version: the report's caption and title are redundant here, and the
 # in-tile text needs to be larger once the mosaic is scaled down to one frame.
 g1_slide <- g1 + labs(title = NULL, caption = NULL)
-# At slide height a panel is ~55pt tall, so a label needs a tall tile to live
-# in. Keep the percentages only on the decision band and on wide columns.
-g1_slide$layers[[2]]$data <- dplyr::filter(tiles, xmax - xmin > 0.055,
-                                           share > 0.30)
-g1_slide$layers[[2]]$aes_params$size <- 2.6
-g1_slide$layers[[3]]$aes_params$size <- 2.5
+# 66 tile labels cannot be legible at this height. The speaker's minute is
+# about the KO/TKO band, so the slide prints only that, on wide columns, at a
+# size that survives projection. The report figure keeps all of them.
+# same width threshold as the names, so no column is numbered anonymously
+g1_slide$layers[[2]]$data <- dplyr::filter(tiles, xmax - xmin > 0.072,
+                                           finish_type == "KO/TKO")
+g1_slide$layers[[2]]$aes_params$size <- 3.3
+g1_slide$layers[[3]]$data <- dplyr::filter(widths, xmax - xmin > 0.072)
+g1_slide$layers[[3]]$aes_params$size <- 3.2
 g1_slide + on_paper + slide_type +
   labs(subtitle = "Column width = division's share of that era's fights; tile height = how its fights ended") +
-  theme(plot.subtitle = element_text(size = 8, lineheight = 1.2),
-        axis.text     = element_text(size = 8),
-        legend.text   = element_text(size = 8.5),
-        strip.text    = element_text(size = 9),
+  theme(plot.subtitle = element_text(size = 9.5, lineheight = 1.2),
         plot.margin   = margin(4, 4, 4, 4))
 ```
 
@@ -322,7 +322,7 @@ g1_slide + on_paper + slide_type +
 
 ```{r}
 #| fig-width: 5.5
-#| fig-height: 2.95
+#| fig-height: 2.78
 #| out-width: "100%"
 source("graphs/harrison_g1.R")
 g1 + labs(title = NULL, caption = NULL,
